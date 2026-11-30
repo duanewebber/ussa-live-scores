@@ -1,1 +1,230 @@
-__PLACEHOLDER__
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USSA 2026 Live Scores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE  official championship results service, sunny and confident
+   IDEA   a Cape Town beach court seen from above: sand, blue boundary tape, the Atlantic beyond; each court has its own marker-flag colour
+   PICTURE hero band = top-down court drawing; "On court now" = six flag-coloured court panels with big court numerals
+   COLOUR Atlantic #0b4f6c, deep sea #06324a, sand #f2dcae, protea #d6336c, sunset #ff7a2f, fynbos #2f9e6e, sky #2b8fd9, dusk #6b4bd8
+   TYPE   Archivo: expanded 800 for display and numerals, normal width for text
+   LAYOUT hero band with court drawing right, title left; pill tabs; content column 1160px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#071b26);--soft:light-dark(#f4f7f9,#0d2633);--panel:light-dark(#ffffff,#0f2a38);--ink:light-dark(#0c1f2b,#eaf3f7);--mute:light-dark(#5a6f7c,#93aebd);--line:light-dark(#e3eaef,#1d3d4f);--sea:#0b4f6c;--deep:#06324a;--sand:#f2dcae;--protea:#d6336c;--sunset:#ff7a2f;--fynbos:#2f9e6e;--sky:#2b8fd9;--dusk:#6b4bd8;--acc:light-dark(#0b4f6c,#5cc3e8);--w:light-dark(#c2255c,#ff7aa8);--m:light-dark(#0b6aa0,#6fc3f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;font-stretch:100%;overflow-x:clip}
+.hero{background:var(--sea);color:#fff;position:relative;overflow:hidden}
+.heroin{max-width:1160px;margin:0 auto;padding:clamp(28px,5vw,56px) max(4vw,16px) clamp(28px,4vw,44px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:center;position:relative}
+.kicker{font-weight:600;color:var(--sand);font-size:15px;margin:0 0 10px}
+h1{font-weight:850;font-stretch:125%;font-size:clamp(34px,5.6vw,62px);line-height:.98;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{margin-top:14px;font-size:17px;color:#cfe6ef;max-width:46ch}
+.upd{display:inline-flex;align-items:center;gap:12px;margin-top:22px;background:rgba(255,255,255,.1);border-radius:999px;padding:6px 6px 6px 16px;font-size:14px;color:#e6f3f8;flex-wrap:wrap}
+.dot{width:9px;height:9px;border-radius:50%;background:#3ee08f;box-shadow:0 0 0 4px rgba(62,224,143,.25)}
+.court-art{width:100%;max-width:440px;justify-self:end;aspect-ratio:4/3}
+@media(max-width:760px){.heroin{grid-template-columns:minmax(0,1fr)}.court-art{display:none}.hero{background:linear-gradient(176deg,#0b4f6c 0 84%,#f2dcae 84.4%)}.heroin{padding-top:20px;padding-bottom:50px}h1{font-size:30px}.sub{font-size:15px;margin-top:8px}.upd{margin-top:14px}.kicker{font-size:13px;margin-bottom:6px}}
+button,select,input{font:inherit;color:inherit}
+.btn{border:0;border-radius:999px;background:var(--sand);color:var(--deep);font-weight:700;padding:9px 18px;min-height:38px;cursor:pointer}
+.btn:hover{background:#fff}
+.btn:focus-visible,.tab:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sunset);outline-offset:2px}
+.navwrap{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav{max-width:1160px;margin:0 auto;padding:10px max(4vw,16px);display:flex;gap:6px;overflow-x:auto}
+.tab{flex:none;color:var(--ink);text-decoration:none;padding:9px 16px;border-radius:999px;font-weight:600;font-size:15px;white-space:nowrap}
+.tab:hover{background:var(--soft)}
+.tab[aria-current=page]{background:var(--deep);color:#fff}
+main{max-width:1160px;margin:0 auto;padding:8px max(4vw,16px) 64px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 8px}
+.bar select,.bar input{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:46px;font-size:16px}
+.bar input{flex:1 1 240px}
+h2{font-weight:800;font-stretch:115%;font-size:clamp(24px,3vw,32px);letter-spacing:-.015em;line-height:1.1;margin:40px 0 16px}
+h3{font-weight:750;font-size:19px;margin:0 0 10px}
+h3 small{font-size:13px;font-weight:500;color:var(--mute);margin-left:8px}
+.courts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:980px){.courts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.courts{grid-template-columns:minmax(0,1fr)}}
+.court{--c:var(--sea);background:var(--panel);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;border:1.5px solid color-mix(in srgb,var(--c) 30%,var(--line))}
+.court.c1{--c:var(--sea)}.court.c2{--c:var(--protea)}.court.c3{--c:var(--sunset)}.court.c4{--c:var(--fynbos)}.court.c5{--c:var(--sky)}.court.c6{--c:var(--dusk)}
+.ch{display:flex;align-items:center;gap:14px;background:var(--c);color:#fff;padding:12px 16px}
+.cn{font-weight:900;font-stretch:125%;font-size:44px;line-height:.9;font-variant-numeric:tabular-nums}
+.ct{display:grid;line-height:1.2}.ct b{font-size:16px}.ct small{font-size:13px;opacity:.88}
+.now{padding:14px 16px 16px;flex:1}
+.lbl{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;color:#fff}
+.tag.W{background:var(--w)}.tag.M{background:var(--m)}
+.live{color:#fff;background:#e5383b;border-radius:999px;padding:1px 9px;font-weight:700;font-size:12px}
+.sc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;margin-top:12px;align-items:center}
+.tm{font-weight:650;font-size:16px;overflow-wrap:anywhere}
+.tm.ph{color:var(--mute);font-weight:450;font-style:italic}
+.tm.win{color:var(--acc)}
+.tm.win::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--sunset);margin-right:8px;vertical-align:middle;transform:rotate(45deg)}
+.pts{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-size:16px}
+.pts span{display:inline-block;min-width:1.9em;text-align:center;color:var(--mute);font-weight:500}
+.pts b{display:inline-grid;place-items:center;min-width:1.8em;height:1.8em;margin-left:6px;border-radius:8px;background:color-mix(in srgb,var(--c,var(--sea)) 14%,transparent);color:var(--ink);font-weight:850;font-stretch:115%;font-size:18px}
+.ref{font-size:13px;color:var(--mute);margin-top:12px}
+.next{background:var(--soft);padding:11px 16px;font-size:13px;color:var(--mute)}
+.next b{color:var(--ink);font-weight:600}
+.list{display:grid;border-top:1px solid var(--line)}
+.row{padding:14px 4px;border-bottom:1px solid var(--line)}
+.rh{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:6px}
+.rh b{font-weight:800;font-stretch:115%;font-size:16px;color:var(--ink)}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto 2.2em;gap:10px;align-items:center;padding:3px 0}
+.sets{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.sets span{display:inline-block;min-width:1.9em;text-align:center}
+.tot{display:grid;place-items:center;height:1.8em;border-radius:8px;background:var(--soft);font-weight:850;font-stretch:115%;font-size:17px;font-variant-numeric:tabular-nums}
+.rf{font-size:12px;color:var(--mute);margin-top:4px}
+.row.hl{padding-inline:10px;background:color-mix(in srgb,var(--sunset) 10%,transparent);border-radius:12px}
+.pb{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;color:#fff;font-weight:900;font-stretch:120%;margin-right:10px;vertical-align:-6px}.pA{background:var(--sea)}.pB{background:var(--protea)}.pC{background:var(--sunset)}.pD{background:var(--fynbos)}.pE{background:var(--sky)}.pF{background:var(--dusk)}
+.pp{display:none;font-size:12px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:18px;margin-bottom:18px}
+.card{background:var(--panel);border-radius:20px;padding:18px;border:1.5px solid var(--line)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th{font-size:12px;color:var(--mute);font-weight:600;text-align:right;padding:8px 6px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+th:nth-child(2),td:nth-child(2){text-align:left;white-space:normal}
+td:first-child{font-weight:800;color:var(--mute)}
+tr.q td:first-child{color:var(--sea)}
+td.r{font-weight:750}
+tr.hl td{background:color-mix(in srgb,var(--sunset) 12%,transparent)}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.ko{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));column-gap:28px;border-top:1px solid var(--line)}
+.empty{color:var(--mute);padding:32px;text-align:center;background:var(--soft);border-radius:20px}
+footer{background:var(--deep);color:#b9d4e0;font-size:13px}
+footer div{max-width:1160px;margin:0 auto;padding:28px max(4vw,16px) 40px}
+@media(max-width:600px){.sd th:nth-child(3),.sd td:nth-child(3),.sd th:nth-child(4),.sd td:nth-child(4){display:none}.pp{display:block}.pt th:nth-child(3),.pt td:nth-child(3),.pt th:nth-child(7),.pt td:nth-child(7),.pt th:nth-child(9),.pt td:nth-child(9){display:none}.card{padding:14px 12px}th,td{padding:7px 4px;font-size:13px}.row{grid-template-columns:58px minmax(0,1fr) auto;gap:10px}.cn{font-size:38px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="heroin">
+  <div>
+    <p class="kicker">University Sport South Africa</p>
+    <h1>Beach Volleyball Championships 2026</h1>
+    <div class="sub">Cape Town, 30 November to 2 December. 43 university teams across six courts.</div>
+    <div class="upd"><span class="dot"></span><span id="upd">Scores updated</span><button class="btn" id="rf" type="button">Refresh scores</button></div>
+  </div>
+  <svg class="court-art" viewBox="0 0 400 300" aria-hidden="true">
+    <defs><linearGradient id="sd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3bb"/><stop offset="1" stop-color="#e8cc94"/></linearGradient><pattern id="gr" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".9" fill="#d9b978"/><circle cx="7" cy="7" r=".7" fill="#fff6e0"/></pattern></defs>
+    <g transform="rotate(-8 200 150)">
+      <rect x="40" y="40" width="320" height="220" rx="14" fill="url(#sd)"/>
+      <rect x="40" y="40" width="320" height="220" rx="14" fill="url(#gr)" opacity=".7"/>
+      <rect x="80" y="70" width="240" height="160" fill="none" stroke="#1f6fd1" stroke-width="5"/>
+      <line x1="200" y1="58" x2="200" y2="242" stroke="#0c1f2b" stroke-width="4"/>
+      <line x1="200" y1="58" x2="200" y2="242" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <circle cx="200" cy="58" r="6" fill="#ff7a2f"/><circle cx="200" cy="242" r="6" fill="#ff7a2f"/>
+      <circle cx="262" cy="118" r="15" fill="#fff"/><path d="M249 112 q13 8 26 0 M254 128 q6-14 2-26 M266 104 q-2 14 8 24" stroke="#2b8fd9" stroke-width="3" fill="none"/>
+      <ellipse cx="268" cy="146" rx="13" ry="4" fill="#0c1f2b" opacity=".15"/>
+    </g>
+  </svg>
+</div></header>
+<div class="navwrap"><nav id="nav">
+  <a class="tab" href="#live">On court</a>
+  <a class="tab" href="#fixtures">Fixtures and results</a>
+  <a class="tab" href="#pools">Pools</a>
+  <a class="tab" href="#knockouts">Knockouts</a>
+  <a class="tab" href="#standings">Standings</a>
+</nav></div>
+<main id="app"></main>
+<footer><div><p style="margin:0 0 10px;color:#f2dcae;font-weight:600">Results service powered by <a href="https://complyos.co.za" style="color:#fff">ComplyOS</a></p>Pool ranking: match points (win 2, loss 1) → head-to-head → set ratio → points ratio. Re-seeding after pools: pool finish, then win %, set ratio, points ratio. ∞ = no sets or points conceded. Refresh the page for the latest scores.</div></footer>
+<script>
+{
+const D=/*DATA*/{"M":[[1,1,1,"12:00",1,"M","Pool D","UKZN 2 Fakey/Maharaj","UL 3 Baloyi/Tlou","SPU 2 Olyn/Baloyi"],[2,1,1,"12:00",2,"M","Pool D","UWC 1 Valaitham/Gondo","NMU 1 Moremi/Nkosi","CUT 2 Ramela/Tsupane"],[3,1,1,"12:00",3,"W","Pool B","SU 1 Mutsinze/De Klerk","SPU 2 Ntakana/Ramokhoase","SPU 1 Tambo/Sebico"],[4,1,1,"12:00",4,"W","Pool C","UL 1 Maenetja/Komape","SU 2 Labouchere/Lavies","UCT 1 Mustaro/Dyers"],[5,1,1,"12:00",5,"W","Pool C","UCT 2 Grahl/Amod","UWC 2 Moloisi/Nkohla","DUT 2 Mdletshe/Zulu"],[6,1,1,"12:00",6,"W","Pool D","CUT 1 Monyake/Makole","UP 1 Kerr/Walden","UL 2 Maile/Dikgari"],[7,1,2,"12:50",1,"M","Pool B","UKZN 1 Ngobese/Khubisa","SPU 1 Pelesi/Mdakane","SU 2 Van Der Walt/Solomons"],[8,1,2,"12:50",2,"M","Pool C","DUT 2 Nhleko/Shezi","UP 2 Muller Massis/Schulz","UL 2 Osefekun/Ngcobo"],[9,1,2,"12:50",3,"M","Pool F","UWC 3 Young/Adams","UP 1 Shangase/Saurombe","UCT 2 Rivett/Van Der Poel"],[10,1,2,"12:50",4,"W","Pool A","UFS 1 Mpunzi/Dhlamini","SU 3 Seokolo/Wood","SPU 1 Tambo/Sebico"],[11,1,2,"12:50",5,"W","Pool A","UCT 3 Jobert/Nutall-Mbembe","UKZN 1 Ramsaran/Finger","SU 1 Kraft/McLeod"],[12,1,2,"12:50",6,"W","Pool B","UWC 1 Mosole/Ng","NMU 1 Xhala/Phiri","UCT 1 Tsvetu/Timm"],[13,1,3,"13:40",1,"M","Pool A","UFS 1 Ndlovu/Mokopa","CUT 1 Khara/Thokwane","UL 1 Chuene/Sepatake"],[14,1,3,"13:40",2,"M","Pool A","SU 3 Potgieter/Khumalo","UWC 2 Worente/Kedi","DUT 1 Mthembu/Mtetwa"],[15,1,3,"13:40",3,"M","Pool E","UFS 2 Hlomeli/Nkosi","CUT 2 Ramela/Tsupane","UCT 2 Rivett/Van Der Poel"],[16,1,3,"13:40",4,"W","Pool D","UL 2 Maile/Dikgari","CUT 1 Monyake/Makole","UCT 2 Grahl/Amod"],[17,1,3,"13:40",5,"W","Pool C","DUT 2 Mdletshe/Zulu","UL 1 Maenetja/Komape","SU 1 Mutsinze/De Klerk"],[18,1,3,"13:40",6,"W","Pool D","DUT 1 Nsele/Mpanza","UP 1 Kerr/Walden","SU 2 Labouchere/Lavies"],[19,1,4,"14:30",1,"M","Pool B","SPU 1 Pelesi/Mdakane","SU 1 Kraft/McLeod","UKZN 1 Ramsaran/Finger"],[20,1,4,"14:30",2,"M","Pool C","UP 2 Muller Massis/Schulz","SPU 2 Olyn/Baloyi","SU 1 Mutsinze/De Klerk"],[21,1,4,"14:30",3,"M","Pool D","UKZN 2 Fakey/Maharaj","NMU 1 Moremi/Nkosi","UL 3 Baloyi/Tlou"],[22,1,4,"14:30",4,"M","Pool F","UL 2 Osefekun/Ngcobo","UWC 3 Young/Adams","DUT 1 Mthembu/Mtetwa"],[23,1,4,"14:30",5,"W","Pool A","UCT 3 Jobert/Nutall-Mbembe","SPU 1 Tambo/Sebico","UFS 1 Mpunzi/Dhlamini"],[24,1,4,"14:30",6,"W","Pool B","SPU 2 Ntakana/Ramokhoase","NMU 1 Xhala/Phiri","SU 3 Seokolo/Wood"],[25,1,5,"15:20",1,"M","Pool B","UKZN 1 Ngobese/Khubisa","UL 1 Chuene/Sepatake","SU 3 Potgieter/Khumalo"],[26,1,5,"15:20",2,"W","Pool D","DUT 1 Nsele/Mpanza","UL 2 Maile/Dikgari","CUT 1 Khara/Thokwane"],[27,1,5,"15:20",3,"M","Pool E","CUT 2 Ramela/Tsupane","SU 2 Van Der Walt/Solomons","DUT 2 Nhleko/Shezi"],[28,1,5,"15:20",4,"M","Pool F","UP 1 Shangase/Saurombe","UCT 2 Rivett/Van Der Poel","UFS 2 Hlomeli/Nkosi"],[29,1,5,"15:20",5,"W","Pool C","UCT 2 Grahl/Amod","UL 1 Maenetja/Komape","CUT 1 Monyake/Makole"],[30,1,5,"15:20",6,"W","Pool B","UWC 1 Mosole/Ng","UCT 1 Mustaro/Dyers","UP 1 Kerr/Walden"],[31,1,6,"16:10",1,"W","Pool A","UFS 1 Mpunzi/Dhlamini","SPU 1 Tambo/Sebico","SPU 2 Ntakana/Ramokhoase"],[32,1,6,"16:10",2,"M","Pool A","UFS 1 Ndlovu/Mokopa","UWC 2 Worente/Kedi","SU 1 Kraft/McLeod"],[33,1,6,"16:10",3,"M","Pool D","NMU 1 Moremi/Nkosi","UL 3 Baloyi/Tlou","UKZN 2 Fakey/Maharaj"],[34,1,6,"16:10",4,"W","Pool C","DUT 2 Mdletshe/Zulu","SU 2 Labouchere/Lavies","CUT 1 Monyake/Makole"],[35,1,6,"16:10",5,"W","Pool A","UKZN 1 Ramsaran/Finger","SU 3 Seokolo/Wood","UCT 3 Jobert/Nutall-Mbembe"],[36,1,6,"16:10",6,"W","Pool B","NMU 1 Xhala/Phiri","SU 1 Mutsinze/De Klerk","UP 1 Kerr/Walden"],[37,1,7,"17:00",1,"M","Pool B","UL 1 Chuene/Sepatake","SPU 1 Pelesi/Mdakane","UWC 1 Mosole/Ng"],[38,1,7,"17:00",2,"M","Pool C","UCT 1 Tsvetu/Timm","UP 2 Muller Massis/Schulz","UCT 3 Jobert/Nutall-Mbembe"],[39,1,7,"17:00",3,"M","Pool C","SPU 2 Olyn/Baloyi","DUT 2 Nhleko/Shezi","UCT 2 Grahl/Amod"],[40,1,7,"17:00",4,"M","Pool E","DUT 1 Mthembu/Mtetwa","UFS 2 Hlomeli/Nkosi","UL 1 Maenetja/Komape"],[41,1,7,"17:00",5,"M","Pool F","UL 2 Osefekun/Ngcobo","UP 1 Shangase/Saurombe","DUT 1 Nsele/Mpanza"],[42,1,7,"17:00",6,"M","Pool F","UCT 2 Rivett/Van Der Poel","UWC 3 Young/Adams","UWC 1 Valaitham/Gondo"],[43,2,1,"08:00",1,"M","Pool B","SU 1 Kraft/McLeod","UL 1 Chuene/Sepatake","UKZN 1 Ngobese/Khubisa"],[44,2,1,"08:00",2,"W","Pool A","SU 3 Seokolo/Wood","UCT 3 Jobert/Nutall-Mbembe","UFS 1 Mpunzi/Dhlamini"],[45,2,1,"08:00",3,"W","Pool C","DUT 2 Mdletshe/Zulu","UWC 2 Moloisi/Nkohla","UL 1 Maenetja/Komape"],[46,2,1,"08:00",4,"M","Pool E","DUT 1 Mthembu/Mtetwa","SU 2 Van Der Walt/Solomons","UP 2 Muller Massis/Schulz"],[47,2,1,"08:00",5,"W","Pool D","UP 1 Kerr/Walden","UL 2 Maile/Dikgari","DUT 1 Nsele/Mpanza"],[48,2,1,"08:00",6,"W","Pool B","NMU 1 Xhala/Phiri","UCT 1 Mustaro/Dyers","SPU 2 Ntakana/Ramokhoase"],[49,2,2,"08:50",1,"M","Pool D","UKZN 2 Fakey/Maharaj","UWC 1 Valaitham/Gondo","UP 1 Shangase/Saurombe"],[50,2,2,"08:50",2,"M","Pool A","CUT 1 Khara/Thokwane","SU 3 Potgieter/Khumalo","SPU 1 Pelesi/Mdakane"],[51,2,2,"08:50",3,"M","Pool C","UCT 1 Tsvetu/Timm","SPU 2 Olyn/Baloyi","NMU 1 Moremi/Nkosi"],[52,2,2,"08:50",4,"W","Pool B","UWC 1 Mosole/Ng","SU 1 Mutsinze/De Klerk","UFS 1 Ndlovu/Mokopa"],[53,2,2,"08:50",5,"W","Pool C","SU 2 Labouchere/Lavies","UCT 2 Grahl/Amod","UWC 2 Worente/Kedi"],[54,2,2,"08:50",6,"M","Pool F","UL 2 Osefekun/Ngcobo","UCT 2 Rivett/Van Der Poel","UWC 3 Young/Adams"],[55,2,3,"09:40",1,"M","Pool B","UKZN 1 Ngobese/Khubisa","SU 1 Kraft/McLeod","UP 1 Shangase/Saurombe"],[56,2,3,"09:40",2,"W","Pool A","SPU 1 Tambo/Sebico","UKZN 1 Ramsaran/Finger","SU 3 Seokolo/Wood"],[57,2,3,"09:40",3,"W","Pool A","UFS 1 Mpunzi/Dhlamini","UCT 3 Jobert/Nutall-Mbembe","NMU 1 Xhala/Phiri"],[58,2,3,"09:40",4,"W","Pool B","SPU 2 Ntakana/Ramokhoase","UCT 1 Mustaro/Dyers","DUT 2 Mdletshe/Zulu"],[59,2,3,"09:40",5,"W","Pool C","UWC 2 Moloisi/Nkohla","UL 1 Maenetja/Komape","UP 2 Muller Massis/Schulz"],[60,2,3,"09:40",6,"W","Pool D","DUT 1 Nsele/Mpanza","CUT 1 Monyake/Makole","NMU 1 Moremi/Nkosi"],[61,2,4,"10:30",1,"M","Pool A","UWC 2 Worente/Kedi","CUT 1 Khara/Thokwane","UL 2 Maile/Dikgari"],[62,2,4,"10:30",2,"M","Pool A","UFS 1 Ndlovu/Mokopa","SU 3 Potgieter/Khumalo","NMU 1 Xhala/Phiri"],[63,2,4,"10:30",3,"M","Pool C","UCT 1 Tsvetu/Timm","DUT 2 Nhleko/Shezi","SPU 2 Olyn/Baloyi"],[64,2,4,"10:30",4,"M","Pool D","UL 3 Baloyi/Tlou","UWC 1 Valaitham/Gondo","UKZN 2 Fakey/Maharaj"],[65,2,4,"10:30",5,"M","Pool E","DUT 1 Mthembu/Mtetwa","CUT 2 Ramela/Tsupane","UL 2 Osefekun/Ngcobo"],[66,2,4,"10:30",6,"M","Pool E","SU 2 Van Der Walt/Solomons","UFS 2 Hlomeli/Nkosi","UWC 3 Young/Adams"],[67,2,5,"11:20",1,"W","Pool A","SPU 1 Tambo/Sebico","SU 3 Seokolo/Wood","Men F3 (pool F, 3rd)"],[68,2,5,"11:20",2,"W","Pool B","UCT 1 Mustaro/Dyers","SU 1 Mutsinze/De Klerk","Men B1 (pool B, 1st)"],[69,2,5,"11:20",3,"W","Pool A","UFS 1 Mpunzi/Dhlamini","UKZN 1 Ramsaran/Finger","Men B4 (pool B, 4th)"],[70,2,5,"11:20",4,"W","Pool B","UWC 1 Mosole/Ng","SPU 2 Ntakana/Ramokhoase","Men F4 (pool F, 4th)"],[71,2,5,"11:20",5,"W","Pool C","UWC 2 Moloisi/Nkohla","SU 2 Labouchere/Lavies","Men B2 (pool B, 2nd)"],[72,2,5,"11:20",6,"W","Pool C","DUT 2 Mdletshe/Zulu","UCT 2 Grahl/Amod","Men B3 (pool B, 3rd)"],[73,2,6,"12:10",1,"M","Round of 16","Seed 2","Seed 15","Men D4 (pool D, 4th)"],[74,2,6,"12:10",2,"M","Round of 16","Seed 3","Seed 14","Men C4 (pool C, 4th)"],[75,2,6,"12:10",3,"M","Round of 16","Seed 7","Seed 10","Men A4 (pool A, 4th)"],[76,2,6,"12:10",4,"W","Quarterfinal","Seed 1","Seed 8","Men B4 (pool B, 4th)"],[77,2,6,"12:10",5,"W","9th-16th QF","Seed 12","Seed 13","Men E4 (pool E, 4th)"],[78,2,7,"13:00",1,"M","Round of 16","Seed 1","Seed 16","Men A4 (pool A, 4th)"],[79,2,7,"13:00",2,"M","Round of 16","Seed 4","Seed 13","Men C4 (pool C, 4th)"],[80,2,7,"13:00",3,"M","Round of 16","Seed 6","Seed 11","Men D4 (pool D, 4th)"],[81,2,7,"13:00",4,"M","Round of 16","Seed 8","Seed 9","Men E4 (pool E, 4th)"],[82,2,7,"13:00",5,"W","9th-16th QF","Seed 9","Seed 16","Men F4 (pool F, 4th)"],[83,2,7,"13:00",6,"W","9th-16th QF","Seed 10","Seed 15","Women A5 (pool A, 5th)"],[84,2,8,"13:50",1,"M","17th-24th QF","Seed 18","Seed 23","Loser M74"],[85,2,8,"13:50",2,"M","17th-24th QF","Seed 19","Seed 22","Loser M77"],[86,2,8,"13:50",3,"W","Quarterfinal","Seed 4","Seed 5","Loser M75"],[87,2,8,"13:50",4,"W","Quarterfinal","Seed 3","Seed 6","Loser M76"],[88,2,8,"13:50",5,"W","9th-16th QF","Seed 11","Seed 14","Loser M81"],[89,2,8,"13:50",6,"W","17th-19th round robin","Seed 17","Seed 19","Loser M73"],[90,2,9,"14:40",1,"M","Round of 16","Seed 5","Seed 12","Loser M80"],[91,2,9,"14:40",2,"M","17th-24th QF","Seed 17","Seed 24","Loser M86"],[92,2,9,"14:40",3,"M","17th-24th QF","Seed 20","Seed 21","Loser M79"],[93,2,9,"14:40",4,"M","Quarterfinal","Winner M74","Winner M80","Women B5 (pool B, 5th)"],[94,2,9,"14:40",5,"M","9th-16th QF","Loser M73","Loser M75","Loser M82"],[95,2,9,"14:40",6,"W","Quarterfinal","Seed 2","Seed 7","Loser M83"],[96,2,10,"15:30",1,"M","Quarterfinal","Winner M73","Winner M75","Loser M90"],[97,2,10,"15:30",2,"M","9th-16th QF","Loser M78","Loser M81","Women B2 (pool B, 2nd)"],[98,2,10,"15:30",3,"M","17-20 SF","Winner M84","Winner M85","Loser M89"],[99,2,10,"15:30",4,"M","21-24 SF","Loser M84","Loser M85","Women D2 (pool D, 2nd)"],[100,2,10,"15:30",5,"W","9-12 SF","Winner M82","Winner M77","Loser M91"],[101,2,10,"15:30",6,"W","9-12 SF","Winner M83","Winner M88","Loser M88"],[102,3,1,"08:00",1,"M","9th-16th QF","Loser M79","Loser M90","Loser M87"],[103,3,1,"08:00",2,"M","17-20 SF","Winner M91","Winner M92","Loser M95"],[104,3,1,"08:00",3,"W","5th-8th SF","Loser M76","Loser M86","Loser M92"],[105,3,1,"08:00",4,"W","13-16 SF","Loser M82","Loser M77","Loser M99"],[106,3,1,"08:00",5,"W","13-16 SF","Loser M83","Loser M88","Loser M98"],[107,3,1,"08:00",6,"W","17th-19th round robin","Seed 18","Seed 19","Loser M78"],[108,3,2,"08:50",1,"M","Quarterfinal","Winner M78","Winner M81","Loser M102"],[109,3,2,"08:50",2,"M","Quarterfinal","Winner M79","Winner M90","Loser M97"],[110,3,2,"08:50",3,"M","9th-16th QF","Loser M74","Loser M80","Loser M85"],[111,3,2,"08:50",4,"M","5th-8th SF","Loser M96","Loser M93","Loser M84"],[112,3,2,"08:50",5,"M","21-24 SF","Loser M91","Loser M92","Loser M94"],[113,3,3,"09:40",1,"M","9-12 SF","Winner M97","Winner M102","Loser M101"],[114,3,3,"09:40",2,"M","19th place","Loser M103","Loser M98","Loser M105"],[115,3,3,"09:40",3,"W","5th-8th SF","Loser M95","Loser M87","Loser M100"],[116,3,3,"09:40",4,"W","9th place","Winner M100","Winner M101","Loser M104"],[117,3,3,"09:40",5,"W","17th-19th round robin","Seed 17","Seed 18","Loser M93"],[118,3,4,"10:30",1,"M","5th-8th SF","Loser M108","Loser M109","Women C5 (pool C, 5th)"],[119,3,4,"10:30",2,"M","9-12 SF","Winner M94","Winner M110","Loser M113"],[120,3,4,"10:30",3,"M","13-16 SF","Loser M97","Loser M102","Loser M114"],[121,3,4,"10:30",4,"M","13-16 SF","Loser M94","Loser M110","Women B5 (pool B, 5th)"],[122,3,4,"10:30",5,"M","23rd place","Loser M112","Loser M99","Women A5 (pool A, 5th)"],[123,3,4,"10:30",6,"W","15th place","Loser M105","Loser M106","Loser M96"],[124,3,5,"11:20",1,"M","17th place","Winner M103","Winner M98","Loser M116"],[125,3,5,"11:20",2,"M","21st place","Winner M112","Winner M99","Loser M117"],[126,3,5,"11:20",3,"W","5th place","Winner M104","Winner M115","Loser M111"],[127,3,5,"11:20",4,"W","7th place","Loser M104","Loser M115","Loser M106"],[128,3,5,"11:20",5,"W","11th place","Loser M100","Loser M101","Loser M103"],[129,3,5,"11:20",6,"W","13th place","Winner M105","Winner M106","Loser M112"],[130,3,6,"12:10",1,"M","5th place","Winner M118","Winner M111","Women C5 (pool C, 5th)"],[131,3,6,"12:10",2,"M","7th place","Loser M118","Loser M111","Loser M122"],[132,3,6,"12:10",3,"M","9th place","Winner M113","Winner M119","Loser M125"],[133,3,6,"12:10",4,"M","11th place","Loser M113","Loser M119","Loser M124"],[134,3,6,"12:10",5,"M","13th place","Winner M120","Winner M121","Loser M127"],[135,3,6,"12:10",6,"M","15th place","Loser M120","Loser M121","Loser M123"],[136,3,7,"13:00",1,"M","Semifinal","Winner M108","Winner M109","Women A3 (pool A, 3rd)"],[137,3,7,"13:00",2,"M","Semifinal","Winner M96","Winner M93","Women D4 (pool D, 4th)"],[138,3,7,"13:00",3,"W","Semifinal","Winner M76","Winner M86","Women D3 (pool D, 3rd)"],[139,3,7,"13:00",4,"W","Semifinal","Winner M95","Winner M87","Women C4 (pool C, 4th)"],[140,3,8,"13:50",1,"M","Bronze (3rd/4th)","Loser M136","Loser M137","Loser M134"],[141,3,8,"13:50",2,"W","Bronze (3rd/4th)","Loser M138","Loser M139","Loser M132"],[142,3,9,"14:40",1,"W","FINAL","Winner M138","Winner M139","Women B4 (pool B, 4th)"],[143,3,10,"15:30",1,"M","FINAL","Winner M136","Winner M137","UWC 2 Moloisi/Nkohla"]],"T":[["W","UKZN 1 Ramsaran/Finger","A",1,"Diya Ramsaran","Bontle Finger"],["W","UFS 1 Mpunzi/Dhlamini","A",8,"Loveness Mpunzi","Refilwe Dhlamini"],["W","SU 3 Seokolo/Wood","A",9,"Naledi Seokolo","Saskia Wood"],["W","UCT 3 Jobert/Nutall-Mbembe","A",16,"Miriam Jobert","Lea Nutall-Mbembe"],["W","SPU 1 Tambo/Sebico","A",17,"Entle Tambo","Reatlegile Sebico"],["W","UCT 1 Mustaro/Dyers","B",2,"Tanaka Mustaro","Chloe Dyers"],["W","UWC 1 Mosole/Ng","B",7,"Lerato Mosole","Jaida Ng"],["W","SU 1 Mutsinze/De Klerk","B",10,"Hannah Mutsinze","Nikolaa De Klerk"],["W","SPU 2 Ntakana/Ramokhoase","B",15,"Asenathi Ntakana","Rethabile Ramokhoase"],["W","NMU 1 Xhala/Phiri","B",18,"Unam Xhala","Irene Phiri"],["W","UL 1 Maenetja/Komape","C",3,"Hazel Maenetja","Pontsho Komape"],["W","DUT 2 Mdletshe/Zulu","C",6,"Anele Mdletshe","Sandiso Zulu"],["W","SU 2 Labouchere/Lavies","C",11,"Hannah Labouchere","Jess Lavies"],["W","UCT 2 Grahl/Amod","C",14,"Carla Grahl","Amarah Amod"],["W","UWC 2 Moloisi/Nkohla","C",19,"Bogolo Moloisi","Qhayiya Nkohla"],["W","DUT 1 Nsele/Mpanza","D",4,"Zamazwane Nsele","Phiwokuhle Mpanza"],["W","UP 1 Kerr/Walden","D",5,"Bronwyn Kerr","Eve Walden"],["W","UL 2 Maile/Dikgari","D",12,"Nicole Maile","Tshengwane Dikgari"],["W","CUT 1 Monyake/Makole","D",13,"Maletsatsi Monyake","Modiehi Makole"],["M","UFS 1 Ndlovu/Mokopa","A",1,"Costa Ndlovu","Shiko Mokopa"],["M","CUT 1 Khara/Thokwane","A",12,"Sizwe Khara","Tshepo Thokwane"],["M","SU 3 Potgieter/Khumalo","A",13,"Etienne Potgieter","Sihlangu Mzilikazi Khumalo"],["M","UWC 2 Worente/Kedi","A",24,"Siseko Worente","Mihlayoxolo Kedi"],["M","UKZN 1 Ngobese/Khubisa","B",2,"Thando Ngobese","Senzo Khubisa"],["M","SU 1 Kraft/McLeod","B",11,"Max Kraft","Liam Mcleod"],["M","UL 1 Chuene/Sepatake","B",14,"Innocent Chuene","Emmanuel Sepatake"],["M","SPU 1 Pelesi/Mdakane","B",23,"Boikanyo Pelesi","Ronaldo Mdakane"],["M","UCT 1 Tsvetu/Timm","C",3,"Takudzwa Tsvetu","Rishi Timm"],["M","DUT 2 Nhleko/Shezi","C",10,"Devine Nhleko","Simosakhe Shezi"],["M","UP 2 Muller Massis/Schulz","C",15,"Tivon Muller Massis","Sebastian Schulz"],["M","SPU 2 Olyn/Baloyi","C",22,"Boago Olyn","Olebe Baloyi"],["M","UKZN 2 Fakey/Maharaj","D",4,"Muhammad Fakey","Sameer Maharaj"],["M","UL 3 Baloyi/Tlou","D",9,"Mahlori Baloyi","Tumelo Tlou"],["M","UWC 1 Valaitham/Gondo","D",16,"Deloshen Valaitham","Tapiwa Gondo"],["M","NMU 1 Moremi/Nkosi","D",21,"Tshepang Moremi","Omphemetse Nkosi"],["M","DUT 1 Mthembu/Mtetwa","E",5,"Thandolwethu Mthembu","Sphesihle Mtetwa"],["M","SU 2 Van Der Walt/Solomons","E",8,"Diwan Van Der Walt","Ben Solomons"],["M","UFS 2 Hlomeli/Nkosi","E",17,"Reamohetse Hlomeli","Blessing Nkosi"],["M","CUT 2 Ramela/Tsupane","E",20,"Koena Ramela","Thabo Tsupane"],["M","UL 2 Osefekun/Ngcobo","F",6,"Solomon Osefekun","Nhlanhla Ngcobo"],["M","UP 1 Shangase/Saurombe","F",7,"Sekou Shangase","Makomborero Denver Saurombe"],["M","UCT 2 Rivett/Van Der Poel","F",18,"Jonathan Rivett","Thomas Van Der Poel"],["M","UWC 3 Young/Adams","F",19,"Ezra Young","Tristan Adams"]]}/*END*/;
+const EMB=/*SCORES*/{"updated":"","s":{}}/*ENDSCORES*/;
+const RAW="https://raw.githubusercontent.com/duanewebber/ussa-live-scores/main/scores.json";
+function boot(S){
+
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G={W:'Women',M:'Men'};
+const M=D.M.map(a=>({m:a[0],day:a[1],wave:a[2],time:a[3],court:a[4],g:a[5],stage:a[6],t1:a[7],t2:a[8],ref:a[9]}));
+const byM=Object.fromEntries(M.map(x=>[x.m,x]));
+const T=D.T.map(a=>({g:a[0],team:a[1],pool:a[2],rank:a[3],p1:a[4],p2:a[5]}));
+const rankOf=Object.fromEntries(T.map(t=>[t.team,t.rank]));
+const sc=m=>{const a=S.s[m]||[];let sa=0,sb=0,pa=0,pb=0,sets=[];for(let i=0;i<3;i++){const x=a[2*i],y=a[2*i+1];if(x==null||y==null||x===''||y==='')continue;sets.push([x,y]);pa+=x;pb+=y;if(x>y)sa++;else if(y>x)sb++;}return{sa,sb,pa,pb,sets,done:Math.max(sa,sb)>=2,started:sets.length>0};};
+const isPool=x=>x.stage.startsWith('Pool');
+const pools={};for(const t of T){(pools[t.g+t.pool]??=[]).push(t.team)}
+const ratio=(w,l)=>l===0?(w>0?Infinity:0):w/l;
+const fmt=r=>r===Infinity?'∞':r.toFixed(3);
+function poolTable(key){
+  const g=key[0],teams=pools[key];const st=Object.fromEntries(teams.map(t=>[t,{team:t,P:0,W:0,L:0,MP:0,SW:0,SL:0,PW:0,PL:0,h2h:0,rank:rankOf[t]}]));
+  const games=M.filter(x=>isPool(x)&&x.g===g&&x.stage==='Pool '+key[1]);let done=0;const res=[];
+  for(const x of games){const r=sc(x.m);if(!r.done)continue;done++;const A=st[x.t1],B=st[x.t2];A.P++;B.P++;A.SW+=r.sa;A.SL+=r.sb;B.SW+=r.sb;B.SL+=r.sa;A.PW+=r.pa;A.PL+=r.pb;B.PW+=r.pb;B.PL+=r.pa;const [w,l]=r.sa>r.sb?[A,B]:[B,A];w.W++;l.L++;res.push([w,l]);}
+  for(const s of Object.values(st)){s.MP=2*s.W+s.L;s.SR=ratio(s.SW,s.SL);s.PR=ratio(s.PW,s.PL)}
+  for(const [w,l] of res)if(w.MP===l.MP)w.h2h++;
+  const rows=Object.values(st).sort((a,b)=>b.MP-a.MP||b.h2h-a.h2h||b.SR-a.SR||b.PR-a.PR||a.rank-b.rank);
+  rows.forEach((s,i)=>s.pos=i+1);return{rows,done,total:games.length,complete:done===games.length};
+}
+const PT={};for(const k in pools)PT[k]=poolTable(k);
+const allDone=g=>Object.keys(pools).filter(k=>k[0]===g).every(k=>PT[k].complete);
+function seeding(g){const grp=g==='M'?6:4;const all=Object.keys(pools).filter(k=>k[0]===g).flatMap(k=>PT[k].rows.map(r=>({...r,pool:k[1]})));
+  all.forEach(r=>r.wp=r.P?r.W/r.P:0);const out=[];const maxPos=Math.max(...all.map(r=>r.pos));
+  for(let p=1;p<=maxPos;p++){all.filter(r=>r.pos===p).sort((a,b)=>b.wp-a.wp||b.SR-a.SR||b.PR-a.PR||a.rank-b.rank).forEach(r=>out.push(r))}
+  out.forEach((r,i)=>r.seed=i+1);return out;}
+const SEED={M:seeding('M'),W:seeding('W')};
+const memo={};
+function name(tok,g){
+  let k;
+  if((k=/^(Winner|Loser) M(\d+)$/.exec(tok))){const r=result(+k[2]);return r.done?(k[1]==='Winner'?r.win:r.lose):null}
+  if((k=/^Seed (\d+)$/.exec(tok))){return allDone(g)?SEED[g][+k[1]-1]?.team??null:null}
+  if((k=/^(Men|Women) ([A-F])(\d)/.exec(tok))){const key=k[1][0]+k[2];return PT[key]?.complete?PT[key].rows[+k[3]-1]?.team??null:null}
+  return tok;
+}
+function label(tok,g){const n=name(tok,g);if(n)return{t:n,ph:false};
+  let k;if((k=/^Seed (\d+)$/.exec(tok)))return{t:'Seed '+k[1],ph:true};
+  if((k=/^(Men|Women) ([A-F]\d)/.exec(tok)))return{t:'Pool '+k[2][0]+' '+({1:'winner',2:'runner-up',3:'3rd',4:'4th',5:'5th'})[k[2][1]],ph:true};
+  return{t:tok,ph:true};}
+function result(m){if(memo[m])return memo[m];const x=byM[m],r=sc(m);const a=name(x.t1,x.g),b=name(x.t2,x.g);
+  r.win=r.done?(r.sa>r.sb?a:b):null;r.lose=r.done?(r.sa>r.sb?b:a):null;return memo[m]=r;}
+let q='';try{q=localStorage.getItem('ussa-team')||''}catch(e){}
+const hit=(...xs)=>q&&xs.some(t=>t&&t.toLowerCase().includes(q.toLowerCase()));
+function matchRow(x){const r=result(x.m),A=label(x.t1,x.g),B=label(x.t2,x.g),R=label(x.ref,x.g);const aw=r.done&&r.sa>r.sb,bw=r.done&&r.sb>r.sa;
+  const line=(T,w,i)=>`<div class="ln"><span class="tm${T.ph?' ph':''}${w?' win':''}">${esc(T.t)}</span><span class="sets">${r.sets.map(s=>`<span>${s[i]}</span>`).join('')}</span>${r.started?`<b class="tot">${[r.sa,r.sb][i]}</b>`:''}</div>`;
+  return `<div class="row${hit(A.t,B.t,R.t)?' hl':''}"><div class="rh"><b>M${x.m}</b><span>Court ${x.court}, ${esc(x.time)}</span><span class="tag ${x.g}">${G[x.g]}</span><span>${esc(x.stage)}</span>${r.started&&!r.done?'<span class="live">Live</span>':''}</div>${line(A,aw,0)}${line(B,bw,1)}<div class="rf">Referee: ${esc(R.t)}</div></div>`;}
+function currentDay(){const open=M.find(x=>!result(x.m).done);return open?open.day:3}
+const views={
+ live(){const d=currentDay();let h=`<h2>On court now, day ${d}</h2><div class="courts">`;
+  for(let c=1;c<=6;c++){const list=M.filter(x=>x.day===d&&x.court===c);const i=list.findIndex(x=>!result(x.m).done);
+   if(i<0){h+=`<div class="court c${c}"><div class="ch"><span class="cn">${c}</span><span class="ct"><b>Court ${c}</b><small>Day ${d} complete</small></span></div><div class="now"><div class="lbl">All matches finished on this court.</div></div></div>`;continue}
+   const x=list[i],r=result(x.m),A=label(x.t1,x.g),B=label(x.t2,x.g),R=label(x.ref,x.g),nx=list[i+1];
+   const col=j=>r.sets.map(s=>`<span>${s[j]}</span>`).join('')+`<b>${r.sa||r.sb?[r.sa,r.sb][j]:'–'}</b>`;
+   h+=`<div class="court c${c}"><div class="ch"><span class="cn">${c}</span><span class="ct"><b>Court ${c}</b><small>Match ${x.m}, est. ${esc(x.time)}</small></span></div><div class="now"><div class="lbl"><span class="tag ${x.g}">${G[x.g]}</span>${esc(x.stage)}${r.started?' <span class="live">Live</span>':', up now'}</div><div class="sc"><div class="tm${A.ph?' ph':''}">${esc(A.t)}</div><div class="pts">${col(0)}</div><div class="tm${B.ph?' ph':''}">${esc(B.t)}</div><div class="pts">${col(1)}</div></div><div class="ref">Referee: ${esc(R.t)}</div></div>${nx?`<div class="next">Next: <b>${esc(label(nx.t1,nx.g).t)}</b> v <b>${esc(label(nx.t2,nx.g).t)}</b> (${G[nx.g]} ${esc(nx.stage)})</div>`:'<div class="next">Last match on this court today</div>'}</div>`}
+  h+='</div>';const recent=M.filter(x=>result(x.m).done).slice(-12).reverse();
+  h+=`<h2>Latest results</h2>${recent.length?`<div class="list">${recent.map(matchRow).join('')}</div>`:'<div class="empty">No results yet. First serve Day 1 at 12:00.</div>'}`;return h;},
+ fixtures(){const sel=views._f;let h=`<div class="bar"><select id="fd" aria-label="Day">${[1,2,3].map(d=>`<option value="${d}"${sel.d==d?' selected':''}>Day ${d}</option>`).join('')}</select><select id="fc" aria-label="Court"><option value="0">All courts</option>${[1,2,3,4,5,6].map(c=>`<option value="${c}"${sel.c==c?' selected':''}>Court ${c}</option>`).join('')}</select><select id="fg" aria-label="Category"><option value="">Men &amp; women</option><option value="W"${sel.g==='W'?' selected':''}>Women</option><option value="M"${sel.g==='M'?' selected':''}>Men</option></select><input id="ft" type="search" placeholder="Find your team, e.g. UCT 1" value="${esc(q)}" aria-label="Team"></div>`;
+  const list=M.filter(x=>x.day==sel.d&&(!+sel.c||x.court==sel.c)&&(!sel.g||x.g===sel.g)&&(!q||hit(label(x.t1,x.g).t,label(x.t2,x.g).t,label(x.ref,x.g).t)));
+  const waves=[...new Set(list.map(x=>x.wave))];
+  h+=waves.length?waves.map(w=>`<h3 style="margin:28px 0 12px">Wave ${w}, est. ${esc(list.find(x=>x.wave===w).time)}${w===1?' (fixed start)':' (follow-on)'}</h3><div class="list">${list.filter(x=>x.wave===w).map(matchRow).join('')}</div>`).join(''):'<div class="empty">No matches for this filter.</div>';return h;},
+ pools(){let h='';for(const g of ['W','M']){h+=`<h2>${G[g]} pools</h2><div class="grid2">`;
+  for(const k of Object.keys(pools).filter(k=>k[0]===g)){const p=PT[k];h+=`<div class="card"><h3><span class="pb p${k[1]}">${k[1]}</span>Pool ${k[1]} <small>${p.done}/${p.total} played</small></h3><div class="scroll"><table class="pt"><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>L</th><th>Pts</th><th>Sets</th><th>Set ratio</th><th>Points</th><th>Pts ratio</th></tr></thead><tbody>${p.rows.map(r=>`<tr class="${hit(r.team)?'hl':''}"><td>${r.pos}</td><td>${esc(r.team)}</td><td>${r.P}</td><td>${r.W}</td><td>${r.L}</td><td class="r">${r.MP}</td><td>${r.SW}–${r.SL}</td><td class="r">${fmt(r.SR)}</td><td>${r.PW}–${r.PL}</td><td class="r">${fmt(r.PR)}</td></tr>`).join('')}</tbody></table></div></div>`}
+  h+='</div>'}return h+'<p class="note">Pts = match points (win 2, loss 1). Ratios = won ÷ lost.</p>';},
+ knockouts(){const order=['Round of 16','Quarterfinal','Semifinal','Bronze (3rd/4th)','FINAL','5th-8th SF','5th place','7th place','9th-16th QF','9-12 SF','13-16 SF','9th place','11th place','13th place','15th place','17th-24th QF','17-20 SF','21-24 SF','17th place','19th place','21st place','23rd place','17th-19th round robin'];let h='';
+  for(const g of ['W','M']){h+=`<h2>${G[g]} knockouts</h2>`;for(const s of order){const list=M.filter(x=>x.g===g&&x.stage===s);if(!list.length)continue;h+=`<h3 style="margin:28px 0 12px">${esc(s)}</h3><div class="ko">${list.map(matchRow).join('')}</div>`}}
+  return (allDone('M')&&allDone('W')?'':'<p class="note">Team names appear once pool play is complete and the seeding is set.</p>')+h;},
+ standings(){let h='';for(const g of ['W','M']){const done=allDone(g);h+=`<div class="grid2"><div class="card"><h3>${G[g]}: seeding after pools${done?'':' (provisional)'}</h3><div class="scroll"><table class="sd"><thead><tr><th>Seed</th><th>Team</th><th>Pool</th><th>W–L</th><th>Set ratio</th><th>Pts ratio</th></tr></thead><tbody>${SEED[g].map(r=>`<tr class="${hit(r.team)?'hl':''}"><td class="r">${r.seed}</td><td>${esc(r.team)}<small class="pp">Pool ${r.pool}, place ${r.pos}</small></td><td>${r.pool}${r.pos}</td><td>${r.W}–${r.L}</td><td>${fmt(r.SR)}</td><td>${fmt(r.PR)}</td></tr>`).join('')}</tbody></table></div></div>${finals(g)}</div>`}return h;}
+};
+function finals(g){const n=g==='M'?24:16;const rows=[];const find=st=>M.find(x=>x.g===g&&x.stage===st);
+  for(let p=1;p<=n;p++){const st=p<=2?'FINAL':p<=4?'Bronze (3rd/4th)':`${p%2?p:p-1}th place`.replace('21th','21st').replace('23th','23rd');const x=find(st);const r=x?result(x.m):{};rows.push([p,r.done?(p%2?r.win:r.lose):''])}
+  if(g==='W'){const rr=M.filter(x=>x.stage==='17th-19th round robin');const ts=[17,18,19].map(s=>name('Seed '+s,'W'));if(rr.every(x=>result(x.m).done)&&ts.every(Boolean)){const st=ts.map(t=>{let w=0,sw=0,sl=0,pw=0,pl=0;for(const x of rr){const r=result(x.m),a=name(x.t1,'W');if(a!==t&&name(x.t2,'W')!==t)continue;const me=a===t;if(r.win===t)w++;sw+=me?r.sa:r.sb;sl+=me?r.sb:r.sa;pw+=me?r.pa:r.pb;pl+=me?r.pb:r.pa}return{t,w,sr:ratio(sw,sl),pr:ratio(pw,pl)}}).sort((a,b)=>b.w-a.w||b.sr-a.sr||b.pr-a.pr);st.forEach((s,i)=>rows.push([17+i,s.t]))}else[17,18,19].forEach(p=>rows.push([p,'']))}
+  return `<div class="card"><h3>${G[g]}: final standings</h3><div class="scroll"><table><thead><tr><th>Place</th><th>Team</th></tr></thead><tbody>${rows.map(([p,t])=>`<tr class="${hit(t)?'hl':''}"><td class="r">${p}</td><td>${t?esc(t):'<span style="color:var(--mute)">to be decided</span>'}</td></tr>`).join('')}</tbody></table></div></div>`;}
+views._f={d:currentDay(),c:0,g:''};
+const app=document.getElementById('app');
+function render(){const v=(location.hash.slice(1)||'live');const key=views[v]&&v!=='_f'?v:'live';
+  document.querySelectorAll('.tab').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+key?'page':'false'));
+  app.innerHTML=views[key]();
+  const on=(id,f)=>{const el=document.getElementById(id);if(el)el.addEventListener(el.tagName==='INPUT'?'input':'change',f)};
+  on('fd',e=>{views._f.d=+e.target.value;render()});on('fc',e=>{views._f.c=+e.target.value;render()});on('fg',e=>{views._f.g=e.target.value;render()});
+  on('ft',e=>{q=e.target.value;try{localStorage.setItem('ussa-team',q)}catch(_){};const pos=e.target.selectionStart;render();const n=document.getElementById('ft');n.focus();n.setSelectionRange(pos,pos)});}
+document.getElementById('upd').textContent=S.updated?'Scores updated '+S.updated:'Waiting for first results';
+document.getElementById('rf').onclick=()=>location.reload();
+addEventListener('hashchange',render);render();
+
+}
+const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),5000);
+fetch(RAW+"?t="+Date.now(),{cache:"no-store",signal:ctl.signal}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{clearTimeout(to);boot(j&&j.s?j:EMB)}).catch(()=>boot(EMB));
+}
+</script>
+</body>
+</html>
