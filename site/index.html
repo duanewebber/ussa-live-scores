@@ -110,6 +110,7 @@ tr.q td:first-child{color:var(--sea)}
 td.r{font-weight:750}
 tr.hl td{background:color-mix(in srgb,var(--sunset) 12%,transparent)}
 .note{font-size:13px;color:var(--mute);margin-top:12px}
+.po th,.po td{text-align:left;vertical-align:top}.po td small.pp{display:block;color:var(--mute);font-weight:500;font-size:12px}
 .ko{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));column-gap:28px;border-top:1px solid var(--line)}
 .empty{color:var(--mute);padding:32px;text-align:center;background:var(--soft);border-radius:20px}
 .dot.on{animation:pulse 1.8s ease-out infinite}
@@ -292,6 +293,7 @@ a.fi:hover{background:color-mix(in srgb,var(--sunset) 12%,var(--soft))}
   <a class="tab" href="#live">On court</a>
   <a class="tab" href="#fixtures">Fixtures and results</a>
   <a class="tab" href="#pools">Pools</a>
+  <a class="tab" href="#playoffs">Playoffs</a>
   <a class="tab" href="#knockouts">Knockouts</a>
   <a class="tab" href="#standings">Standings</a>
   <a class="tab" href="#teams">Teams</a>
@@ -299,7 +301,7 @@ a.fi:hover{background:color-mix(in srgb,var(--sunset) 12%,var(--soft))}
 </nav></div>
 <main id="app"></main>
 <section class="spons" id="spons" hidden aria-label="Sponsors"></section>
-<footer><div><p style="margin:0 0 10px;color:#f2dcae;font-weight:600">Results service powered by <a href="https://complyos.co.za" style="color:#fff">ComplyOS</a></p>Pool ranking: match points (win 2, loss 1) → head-to-head → set ratio → points ratio. Men's Round of 16: top 2 in each pool plus the 4 best 3rd-placed teams by set ratio then points ratio, then re-seeded by set ratio then points ratio (1 v 16, 2 v 15 and so on). Women's seeding after pools: pool finish, then set ratio, then points ratio. MAX = no sets or points conceded (FIVB convention). The page checks for new scores automatically while it is open. Follow your team from the On court tab, and tap Share result on any finished match to post a result card. Tip: add this page to your home screen (Share → Add to Home Screen on iPhone, or ⋮ → Add to home screen on Android) to open it like an app.</div></footer>
+<footer><div><p style="margin:0 0 10px;color:#f2dcae;font-weight:600">Results service powered by <a href="https://complyos.co.za" style="color:#fff">ComplyOS</a></p>Pool ranking: match points (win 2, loss 1) → head-to-head → set ratio → points ratio. Men's Round of 16: top 2 in each pool plus the 4 best 3rd-placed teams by set ratio then points ratio, seeded by pool place, then set ratio, then points ratio; seeds 1 to 8 each play the lowest-ranked qualifier not from their own pool (normally 1 v 16, 2 v 15 and so on). Women's seeding after pools: pool finish, then set ratio, then points ratio. MAX = no sets or points conceded (FIVB convention). The page checks for new scores automatically while it is open. Follow your team from the On court tab, and tap Share result on any finished match to post a result card. Tip: add this page to your home screen (Share → Add to Home Screen on iPhone, or ⋮ → Add to home screen on Android) to open it like an app.</div></footer>
 <canvas id="fx" aria-hidden="true"></canvas>
 <dialog id="shd" aria-label="Share"><div class="shw"><h3>Share <button type="button" class="shx" aria-label="Close">×</button></h3><div class="shb"></div></div></dialog>
 <div id="toast" role="status" aria-live="polite" hidden></div>
@@ -353,16 +355,20 @@ function seeding(g){const all=Object.keys(pools).filter(k=>k[0]===g).flatMap(k=>
   all.forEach(r=>r.wp=r.P?r.W/r.P:0);
   const rule=E.seedRule&&E.seedRule[g];
   if(rule){const k=(a,b)=>(b.SR-a.SR)||(b.PR-a.PR)||(a.rank-b.rank);const ext=all.filter(r=>r.pos===rule.top+1).sort(k).slice(0,rule.extra);const qs=new Set([...all.filter(r=>r.pos<=rule.top),...ext]);
-    const res=[...all.filter(r=>qs.has(r)).sort(k),...all.filter(r=>!qs.has(r)).sort((a,b)=>(a.pos-b.pos)||k(a,b))];res.forEach((r,i)=>{r.seed=i+1;r.q=qs.has(r)});res.nq=qs.size;return res}
+    const res=[...all.filter(r=>qs.has(r)).sort((a,b)=>(a.pos-b.pos)||k(a,b)),...all.filter(r=>!qs.has(r)).sort((a,b)=>(a.pos-b.pos)||k(a,b))];res.forEach((r,i)=>{r.seed=i+1;r.q=qs.has(r)});res.nq=qs.size;return res}
   const out=[];const maxPos=Math.max(0,...all.map(r=>r.pos));
   for(let p=1;p<=maxPos;p++){all.filter(r=>r.pos===p).sort((a,b)=>((b.SR-a.SR)||0)||((b.PR-a.PR)||0)||(a.rank-b.rank)).forEach(r=>out.push(r))}
   out.forEach((r,i)=>r.seed=i+1);return out;}
 const SEED={M:seeding('M'),W:seeding('W')};
+/* Round of 16 draw: seeds 1..n/2 in order each play the lowest-ranked remaining qualifier who is not from their own pool (FIVB: no pool rematch in the first knockout round). DRAW[top seed] = opponent seed. */
+const DRAW={};for(const g of ['M','W']){const S0=SEED[g],n=S0.nq;if(!n)continue;const used=new Set(),d={};
+  for(let k=1;k<=n/2;k++){let pick=0;for(let j=n;j>n/2;j--)if(!used.has(j)&&S0[j-1].pool!==S0[k-1].pool){pick=j;break}
+   if(!pick)for(let j=n;j>n/2;j--)if(!used.has(j)){pick=j;break}used.add(pick);d[k]=pick}DRAW[g]=d}
 const memo={};
 function name(tok,g){
   let k;
   if((k=/^(Winner|Loser) M(\d+)$/.exec(tok))){const r=result(+k[2]);return r.done?(k[1]==='Winner'?r.win:r.lose):null}
-  if((k=/^Seed (\d+)$/.exec(tok))){return allDone(g)?SEED[g][+k[1]-1]?.team??null:null}
+  if((k=/^Seed (\d+)$/.exec(tok))){if(!allDone(g))return null;let s=+k[1];const n=SEED[g].nq;if(n&&DRAW[g]&&s>n/2&&s<=n)s=DRAW[g][n+1-s];return SEED[g][s-1]?.team??null}
   if((k=/^(Men|Women) ([A-F])(\d)/.exec(tok))){const key=k[1][0]+k[2];return PT[key]?.complete?PT[key].rows[+k[3]-1]?.team??null:null}
   return tok;
 }
@@ -504,7 +510,30 @@ const views={
    const stages=[...order,...new Set(M.filter(x=>x.g===g&&!isPool(x)&&!order.includes(x.stage)).map(x=>x.stage))];
    for(const s of stages){const list=M.filter(x=>x.g===g&&x.stage===s);if(!list.length)continue;h+=`<h3 style="margin:28px 0 12px">${esc(s)}</h3><div class="ko">${list.map(matchRow).join('')}</div>`}}
   return h;},
- standings(){let h=champBanner();for(const g of ['W','M']){const done=allDone(g);h+=`<div class="grid2"><div class="card"><h3>${G[g]}: seeding after pools${done?'':' (provisional)'}</h3>${E.notes&&E.notes[g]?`<p class="note" style="margin:0 0 8px">${esc(E.notes[g])}</p>`:''}${SEED[g].nq?`<p class="note" style="margin:0 0 8px">Top ${E.seedRule[g].top} in each pool plus the ${E.seedRule[g].extra} best 3rd-placed teams (set ratio, then points ratio) go through to the Round of ${SEED[g].nq}. They are then re-seeded by set ratio, then points ratio: 1 plays ${SEED[g].nq}, 2 plays ${SEED[g].nq-1}, and so on.</p>`:''}<div class="scroll"><table class="sd"><thead><tr><th>Seed</th><th>Team</th><th>Pool</th><th>W–L</th><th>Set ratio</th><th>Pts ratio</th></tr></thead><tbody>${SEED[g].map(r=>`<tr class="${hit(r.team)?'hl':''}${r.q?' q':''}${SEED[g].nq&&r.seed===SEED[g].nq?' cut':''}"><td class="r">${r.seed}</td><td><a class="tl" href="#team/${slug(r.team)}">${esc(r.team)}</a><small class="pp">Pool ${esc(r.pool)}, place ${r.pos}</small></td><td>${esc(r.pool)}${r.pos}</td><td>${r.W}–${r.L}</td><td>${fmt(r.SR)}</td><td>${fmt(r.PR)}</td></tr>`).join('')}</tbody></table></div></div>${finals(g)}</div>`}return h;},
+ playoffs(){const feeders=m=>{const x=byM[m];return [x.t1,x.t2].map(t=>{const k=/^Winner M(\d+)$/.exec(t);return k?+k[1]:null}).filter(Boolean)};
+  const layer=(g,stage)=>{const fin=M.find(x=>x.g===g&&x.stage==='FINAL');if(!fin)return [];let cur=[fin.m];for(let i=0;i<6;i++){const nx=cur.flatMap(feeders);if(!nx.length)break;cur=nx;if(byM[cur[0]].stage===stage)return cur}return []};
+  const nextOf=m=>{const x=M.find(y=>y.t1==='Winner M'+m||y.t2==='Winner M'+m);return x?`${esc(x.stage==='Quarterfinal'?'QF':x.stage==='Semifinal'?'SF':x.stage)} M${x.m}, ${esc(dayName(x.day).split(' ')[0])} ${esc(x.time)}, Ct ${x.court}`:''};
+  const tcell=(t,sub,prov)=>`<td>${t?`<a class="tl" href="#team/${slug(t)}">${esc(t)}</a>`:'<span style="color:var(--mute)">to be decided</span>'}${sub?`<small class="pp">${sub}${prov?' (provisional)':''}</small>`:''}</td>`;
+  const place=r=>r?`Pool ${esc(r.pool)}, ${ord(r.pos)}`:'';
+  let h=champBanner()+'<h2>Playoffs: who is through</h2>';
+  const nq=SEED.M.nq,dm=allDone('M'),d=DRAW.M||{};
+  if(nq){const r16=layer('M','Round of 16');
+   h+=`<div class="card" style="margin-bottom:18px"><h3>Men: Round of ${nq}${dm?'':' (provisional)'}</h3><p class="note" style="margin:0 0 10px">Top ${E.seedRule.M.top} in each pool plus the ${E.seedRule.M.extra} best 3rd-placed teams go through. Seeded by pool place (winners, then runners-up, then 3rds), then set ratio, then points ratio. Seeds 1 to ${nq/2} each play the lowest-ranked qualifier who is not from their own pool, so pool winners never meet and there is no pool rematch.${dm?'':' Names change as pool scores come in.'}</p><div class="scroll"><table class="po"><thead><tr><th>Match</th><th>Seed</th><th>Team</th><th>Seed</th><th>Opponent</th><th>Winner goes to</th></tr></thead><tbody>`;
+   for(const m of r16){const x=byM[m];const k=+(/^Seed (\d+)$/.exec(x.t1)||[])[1];if(!k)continue;const o=d[k],A=SEED.M[k-1],B=SEED.M[o-1];
+    h+=`<tr class="${hit(A&&A.team,B&&B.team)?'hl':''}"><td class="r"><a href="#m/${m}">M${m}</a><small class="pp">${esc(x.time)}, Ct ${x.court}</small></td><td class="r">${k}</td>${tcell(A&&A.team,place(A),!dm)}<td class="r">${o}</td>${tcell(B&&B.team,place(B)+(o!==nq+1-k?' · moved to avoid a pool rematch':''),!dm)}<td>${nextOf(m)}</td></tr>`}
+   h+=`</tbody></table></div></div>`;
+   h+=`<div class="card" style="margin-bottom:18px"><h3>Men: who is through${dm?'':' (provisional)'}</h3><div class="scroll"><table class="sd"><thead><tr><th>Seed</th><th>Team</th><th>Pool</th><th>W–L</th><th>Set ratio</th><th>Pts ratio</th><th>Goes to</th></tr></thead><tbody>${SEED.M.map(r=>`<tr class="${hit(r.team)?'hl':''}${r.q?' q':''}${r.seed===nq?' cut':''}"><td class="r">${r.seed}</td><td><a class="tl" href="#team/${slug(r.team)}">${esc(r.team)}</a></td><td>${esc(r.pool)}${r.pos}</td><td>${r.W}–${r.L}</td><td>${fmt(r.SR)}</td><td>${fmt(r.PR)}</td><td>${r.q?'<b>Round of '+nq+'</b>':'Places '+(nq+1)+'–'+SEED.M.length}</td></tr>`).join('')}</tbody></table></div></div>`}
+  const qf=layer('W','Quarterfinal');
+  if(qf.length){const wkeys=Object.keys(pools).filter(k=>k[0]==='W').sort();const wd=allDone('W');
+   const pt=tok=>{const k=/^Women ([A-F])(\d)/.exec(tok);if(!k)return null;const P=PT['W'+k[1]];return {r:P&&P.rows[+k[2]-1],done:P&&P.complete,lab:`Pool ${k[1]}, ${ord(+k[2])}`}};
+   h+=`<div class="card" style="margin-bottom:18px"><h3>Women: quarterfinals${wd?'':' (provisional)'}</h3><p class="note" style="margin:0 0 10px">Pool crossovers, as in the FIVB formula: A1 v B2, A2 v B1, C1 v D2, C2 v D1. The two Pool A/B winners meet in one semifinal and the two Pool C/D winners in the other.</p><div class="scroll"><table class="po"><thead><tr><th>Match</th><th>Team</th><th>Opponent</th><th>Winner goes to</th></tr></thead><tbody>`;
+   for(const m of qf){const x=byM[m],a=pt(x.t1),b=pt(x.t2);
+    h+=`<tr class="${hit(a&&a.r&&a.r.team,b&&b.r&&b.r.team)?'hl':''}"><td class="r"><a href="#m/${m}">M${m}</a><small class="pp">${esc(x.time)}, Ct ${x.court}</small></td>${tcell(a&&a.r&&a.r.team,a&&a.lab,a&&!a.done)}${tcell(b&&b.r&&b.r.team,b&&b.lab,b&&!b.done)}<td>${nextOf(m)}</td></tr>`}
+   h+=`</tbody></table></div></div>`;
+   const goes={1:'Quarterfinal',2:'Quarterfinal',3:'Places 9–16',4:'Places 9–16',5:'Places 17–19'};
+   h+=`<div class="grid2">${wkeys.map(k=>{const P=PT[k];return `<div class="card"><h3>Women Pool ${esc(k.slice(1))}${P.complete?'':' (provisional)'}</h3><table><thead><tr><th>Place</th><th>Team</th><th>Goes to</th></tr></thead><tbody>${P.rows.map((r,i)=>`<tr class="${hit(r.team)?'hl':''}${i<2?' q':''}"><td class="r">${i+1}</td><td><a class="tl" href="#team/${slug(r.team)}">${esc(r.team)}</a></td><td>${i<2?'<b>'+goes[i+1]+'</b>':goes[i+1]||''}</td></tr>`).join('')}</tbody></table></div>`}).join('')}</div>`}
+  return h;},
+ standings(){let h=champBanner();for(const g of ['W','M']){const done=allDone(g);h+=`<div class="grid2"><div class="card"><h3>${G[g]}: seeding after pools${done?'':' (provisional)'}</h3>${E.notes&&E.notes[g]?`<p class="note" style="margin:0 0 8px">${esc(E.notes[g])}</p>`:''}${SEED[g].nq?`<p class="note" style="margin:0 0 8px">Top ${E.seedRule[g].top} in each pool plus the ${E.seedRule[g].extra} best 3rd-placed teams (set ratio, then points ratio) go through to the Round of ${SEED[g].nq}. They are seeded by pool place (winners, then runners-up, then 3rds), then set ratio, then points ratio. Seeds 1 to ${SEED[g].nq/2} each play the lowest-ranked qualifier who is not from their own pool (normally 1 v ${SEED[g].nq}, 2 v ${SEED[g].nq-1} and so on). See <a href="#playoffs">Playoffs</a>.</p>`:''}<div class="scroll"><table class="sd"><thead><tr><th>Seed</th><th>Team</th><th>Pool</th><th>W–L</th><th>Set ratio</th><th>Pts ratio</th></tr></thead><tbody>${SEED[g].map(r=>`<tr class="${hit(r.team)?'hl':''}${r.q?' q':''}${SEED[g].nq&&r.seed===SEED[g].nq?' cut':''}"><td class="r">${r.seed}</td><td><a class="tl" href="#team/${slug(r.team)}">${esc(r.team)}</a><small class="pp">Pool ${esc(r.pool)}, place ${r.pos}</small></td><td>${esc(r.pool)}${r.pos}</td><td>${r.W}–${r.L}</td><td>${fmt(r.SR)}</td><td>${fmt(r.PR)}</td></tr>`).join('')}</tbody></table></div></div>${finals(g)}</div>`}return h;},
  teams(){const ql=tq.toLowerCase();let h=`<div class="bar"><input id="tq" type="search" placeholder="Search a team, university or player" value="${esc(tq)}" aria-label="Search teams and players"></div>`;let any=0;
   for(const g of ['W','M']){const list=T.filter(t=>t.g===g&&(!ql||[t.team,t.p1,t.p2].some(s=>String(s).toLowerCase().includes(ql)))).sort((a,b)=>a.team.localeCompare(b.team));if(!list.length)continue;any++;
    h+=`<h2>${G[g]} <small class="cnt">${list.length} team${list.length===1?'':'s'}</small></h2><div class="tgrid">${list.map(t=>{const st=teamStats(t.team);return `<a class="tcard${t.team===FOL?' mine':''}" href="#team/${slug(t.team)}"><span class="pb p${esc(t.pool)}">${esc(t.pool)}</span><span class="tci"><b>${esc(t.team)}</b><span>${esc(t.p1)} · ${esc(t.p2)}</span><small>Ranked ${t.rank} · ${st.W}–${st.L}${t.team===FOL?' · ★ Following':''}</small></span></a>`}).join('')}</div>`}
@@ -530,7 +559,7 @@ function finals(g){const rows=PLACES[g];
   return `<div class="card"><h3>${G[g]}: final standings</h3><div class="scroll"><table><thead><tr><th>Place</th><th>Team</th><th>Ranking pts</th></tr></thead><tbody>${rows.map(([p,t])=>`<tr class="${hit(t)?'hl':''}"><td class="r">${p}</td><td>${t?`<a class="tl" href="#team/${slug(t)}">${esc(t)}</a>`:'<span style="color:var(--mute)">to be decided</span>'}</td><td>${pts(g,p)??''}</td></tr>`).join('')}</tbody></table></div><p class="note">Ranking points are per player.</p></div>`;}
 views._f={d:currentDay(),c:0,g:''};
 views._k='b';try{views._k=localStorage.getItem('ussa-kv')||'b'}catch(e){}
-const ROUTES=['live','fixtures','pools','knockouts','standings','teams','team','m'];
+const ROUTES=['live','fixtures','pools','playoffs','knockouts','standings','teams','team','m'];
 const app=document.getElementById('app');
 let lastKey='';
 function render(){const parts=(location.hash.slice(1)||'live').split('/');const key=ROUTES.includes(parts[0])?parts[0]:'live';const arg=decodeURIComponent(parts[1]||'');
