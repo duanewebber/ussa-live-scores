@@ -576,7 +576,7 @@ views._k='b';try{views._k=localStorage.getItem('ussa-kv')||'b'}catch(e){}
 const ROUTES=['live','fixtures','pools','playoffs','knockouts','standings','teams','team','m'];
 const app=document.getElementById('app');
 let lastKey='';
-function render(){const parts=(location.hash.slice(1)||'live').split('/');const key=ROUTES.includes(parts[0])?parts[0]:'live';const arg=decodeURIComponent(parts[1]||'');
+function render(){const parts=(location.hash.slice(1)||'live').split('/');const key=ROUTES.includes(parts[0])?parts[0]:'live';const arg=decodeURIComponent(parts[1]||'');if(key==='fixtures'&&key+'/'+decodeURIComponent(parts[1]||'')!==lastKey){const cm=/^court(\d+)$/.exec(decodeURIComponent(parts[1]||''));if(cm){views._f.c=+cm[1];views._f.d=currentDay();views._f.g=''}}
   const my=document.getElementById('mytab');if(FOL){my.hidden=false;my.href='#team/'+slug(FOL)}else my.hidden=true;
   const cur=key==='team'?(FOL&&arg===slug(FOL)?'#team/'+arg:'#teams'):key==='m'?'':'#'+key;
   document.querySelectorAll('.tab').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')===cur?'page':'false'));
