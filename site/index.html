@@ -239,6 +239,7 @@ a.fi:hover{background:color-mix(in srgb,var(--sunset) 12%,var(--soft))}
 .bc.lv{border-color:#e5383b}
 .bc small{font-size:11.5px;color:var(--mute)}
 .bl{display:flex;justify-content:space-between;gap:8px}
+.pav{width:1.6em;height:1.6em;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:.45em;background:var(--soft)}.pav.bav{width:1.4em;height:1.4em;margin-right:.35em}
 .bl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bl.ph span{color:var(--mute);font-style:italic}
 .bl.w{font-weight:800;color:var(--acc)}
@@ -483,7 +484,7 @@ const depth=n=>n?1+Math.max(0,...n.kids.map(depth)):0;
 const inTree=(n,set)=>{if(!n)return;set.add(n.m);n.kids.forEach(k=>inTree(k,set))};
 const shortT=t=>t.length>24?t.slice(0,23)+'…':t;
 function bcard(m){const x=byM[m],r=result(m),A=label(x.t1,x.g),B=label(x.t2,x.g);const mine=FOL&&(A.t===FOL||B.t===FOL);
-  const ln=(L,i,w)=>`<div class="bl${L.ph?' ph':''}${w?' w':''}"><span title="${esc(L.t)}">${esc(shortT(L.t))}</span><b>${r.started?[r.sa,r.sb][i]:''}</b></div>`;
+  const ln=(L,i,w)=>`<div class="bl${L.ph?' ph':''}${w?' w':''}"><span title="${esc(L.t)}">${L.ph?'':av(L.t,'pav bav')}${esc(shortT(L.t))}</span><b>${r.started?[r.sa,r.sb][i]:''}</b></div>`;
   return `<a class="bc${mine?' mine':''}${r.started&&!r.done?' lv':''}" href="#m/${m}"><small>M${m} · Ct ${x.court} · ${esc(dayName(x.day).split(' ')[0])} ${esc(x.time)}</small>${ln(A,0,r.done&&r.sa>r.sb)}${ln(B,1,r.done&&r.sb>r.sa)}</a>`}
 function bnode(n){const has=n.kids.some(Boolean);return `<div class="bt">${has?`<div class="kids">${n.kids.map(k=>`<div class="kid">${k?bnode(k):'<div class="bt"><div class="me"><div class="bc ghost"></div></div></div>'}</div>`).join('')}</div>`:''}<div class="me${has?' j':''}">${bcard(n.m)}</div></div>`}
 function bheads(n){const out=[];let c=n;while(c){out.unshift(byM[c.m].stage);c=c.kids.find(Boolean)}return `<div class="bhead">${out.map(s=>`<span>${esc(s==='FINAL'?'Final':s)}</span>`).join('')}</div>`}
@@ -561,7 +562,7 @@ const views={
  playoffs(){const feeders=m=>{const x=byM[m];return [x.t1,x.t2].map(t=>{const k=/^Winner M(\d+)$/.exec(t);return k?+k[1]:null}).filter(Boolean)};
   const layer=(g,stage)=>{const fin=M.find(x=>x.g===g&&x.stage==='FINAL');if(!fin)return [];let cur=[fin.m];for(let i=0;i<6;i++){const nx=cur.flatMap(feeders);if(!nx.length)break;cur=nx;if(byM[cur[0]].stage===stage)return cur}return []};
   const nextOf=m=>{const x=M.find(y=>y.t1==='Winner M'+m||y.t2==='Winner M'+m);return x?`${esc(x.stage==='Quarterfinal'?'QF':x.stage==='Semifinal'?'SF':x.stage)} M${x.m}, ${esc(dayName(x.day).split(' ')[0])} ${esc(x.time)}, Ct ${x.court}`:''};
-  const tcell=(t,sub,prov)=>`<td>${t?`<a class="tl" href="#team/${slug(t)}">${esc(t)}</a>`:'<span style="color:var(--mute)">to be decided</span>'}${sub?`<small class="pp">${sub}${prov?' (provisional)':''}</small>`:''}</td>`;
+  const tcell=(t,sub,prov)=>`<td>${t?`${av(t,'pav')}<a class="tl" href="#team/${slug(t)}">${esc(t)}</a>`:'<span style="color:var(--mute)">to be decided</span>'}${sub?`<small class="pp">${sub}${prov?' (provisional)':''}</small>`:''}</td>`;
   const place=r=>r?`Pool ${esc(r.pool)}, ${ord(r.pos)}`:'';
   let h=champBanner()+'<h2>Playoffs: who is through</h2>';
   const nq=SEED.M.nq,dm=allDone('M'),d=DRAW.M||{};
@@ -604,7 +605,7 @@ const views={
   return `<p class="crumb"><a href="javascript:history.back()">← Back</a></p><div class="mcard c${x.court}"><div class="mh"><span class="cn">${x.court}</span><span><b>M${x.m} · ${esc(x.stage==='FINAL'?'Final':x.stage)}</b><small>${G[x.g]} · Court ${x.court} · ${esc(dayName(x.day))}, est. ${esc(x.time)}</small></span></div><div class="mb"><div class="lbl">${status}</div>${line(A,0,r.done&&r.sa>r.sb)}${line(B,1,r.done&&r.sb>r.sa)}<div class="ref">Referee: ${tlink(R,'rl')}</div><div class="tact">${r.done?`<button type="button" class="btn" data-share="${x.m}">Share result</button>`:''}<button type="button" class="btn alt" data-sharem="${x.m}">Share link</button></div></div></div>${feeds.length?`<h3 style="margin:24px 0 8px">What happens next</h3><ul class="feeds">${feeds.join('')}</ul>`:''}`;}
 };
 function finals(g){const rows=PLACES[g];
-  return `<div class="card"><h3>${G[g]}: final standings</h3><div class="scroll"><table><thead><tr><th>Place</th><th>Team</th><th>Ranking pts</th></tr></thead><tbody>${rows.map(([p,t])=>`<tr class="${hit(t)?'hl':''}"><td class="r">${p}</td><td>${t?`<a class="tl" href="#team/${slug(t)}">${esc(t)}</a>`:'<span style="color:var(--mute)">to be decided</span>'}</td><td>${pts(g,p)??''}</td></tr>`).join('')}</tbody></table></div><p class="note">Ranking points are per player.</p></div>`;}
+  return `<div class="card"><h3>${G[g]}: final standings</h3><div class="scroll"><table><thead><tr><th>Place</th><th>Team</th><th>Ranking pts</th></tr></thead><tbody>${rows.map(([p,t])=>`<tr class="${hit(t)?'hl':''}"><td class="r">${p}</td><td>${t?`${av(t,'pav')}<a class="tl" href="#team/${slug(t)}">${esc(t)}</a>`:'<span style="color:var(--mute)">to be decided</span>'}</td><td>${pts(g,p)??''}</td></tr>`).join('')}</tbody></table></div><p class="note">Ranking points are per player.</p></div>`;}
 views._f={d:currentDay(),c:0,g:''};
 views._k='b';try{views._k=localStorage.getItem('ussa-kv')||'b'}catch(e){}
 const ROUTES=['live','fixtures','pools','playoffs','knockouts','standings','teams','team','m'];
