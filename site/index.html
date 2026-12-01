@@ -193,6 +193,7 @@ a.fi:hover{background:color-mix(in srgb,var(--sunset) 12%,var(--soft))}
 .tav{width:48px;height:48px;border-radius:14px;object-fit:cover;flex:none;background:var(--soft)}
 .thp{order:-1;width:100%;aspect-ratio:16/9;max-height:360px;object-fit:cover;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .players div{display:flex;align-items:center;gap:10px}.players div span{display:grid}
+.igl{display:block;font-size:.8rem;font-weight:600;color:inherit;opacity:.85;text-decoration:none}.igl:hover{text-decoration:underline}
 .phs{width:46px;height:46px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
 
 .thero .btn.on{background:#fff;color:var(--deep)}
@@ -417,7 +418,7 @@ const nextFor=t=>teamMatches(t).find(x=>!result(x.m).done);
 const nextRef=t=>teamRefs(t).find(x=>!result(x.m).done);
 const opp=(x,t)=>{const a=name(x.t1,x.g);return a===t?label(x.t2,x.g).t:label(x.t1,x.g).t};
 const PHB="https://raw.githubusercontent.com/"+REPO+"/main/site/";const PH=E.photos||{};
-const pic=t=>{const p=PH[t];return p&&p.t?PHB+p.t:null};const hs=(t,i)=>{const p=PH[t];return p&&p.p&&p.p[i]?PHB+p.p[i]:null};
+const igh=(t,i)=>{const p=PH[t];const h=p&&p.ig&&p.ig[i];return h?String(h).replace(/^@/,''):null};const tags=(...ts)=>ts.flatMap(t=>[0,1,2].map(i=>igh(t,i))).filter(Boolean).map(h=>'@'+h).join(' ');const withTags=(txt,...ts)=>{const g=tags(...ts);return txt+(g?'\n'+g:'')+(E.hashtag?' '+E.hashtag:'')};const pic=t=>{const p=PH[t];return p&&p.t?PHB+p.t:null};const hs=(t,i)=>{const p=PH[t];return p&&p.p&&p.p[i]?PHB+p.p[i]:null};
 const av=(t,cls)=>{const u=pic(t);return u?`<img class="${cls||'av'}" src="${esc(u)}" alt="" loading="lazy" decoding="async">`:''};
 function tlink(L,cls){const a=(!L.ph&&/^tm/.test(cls))?av(L.t):'';if(L.ph||!TM[L.t])return `<span class="${cls}">${a}${esc(L.t)}</span>`;return `<a class="${cls}" href="#team/${slug(L.t)}">${a}${esc(L.t)}</a>`}
 const addPhoto=t=>E.photoForm&&!pic(t)?`<a class="btn alt" href="${esc(E.photoForm)}" target="_blank" rel="noopener">📸 Add your team photo</a>`:'';
@@ -486,15 +487,15 @@ async function resultImage(m){const x=byM[m],r=result(m);const W=1080,H=1350;con
   c.fillStyle='#06324a';c.font=F(800,44);c.fillText('Live results',72,H-112);c.font=F(600,36);c.fillText(E.url.replace(/^https?:\/\//,''),72,H-58);
   if(E.hashtag){c.textAlign='right';c.font=F(700,36);c.fillText(E.hashtag,W-72,H-58);c.textAlign='left'}
   return new Promise(res=>cv.toBlob(res,'image/png'));}
-function shareText(m){const x=byM[m],r=result(m);const ws=r.sets.map(s=>r.sa>r.sb?`${s[0]}-${s[1]}`:`${s[1]}-${s[0]}`).join(', ');return `${x.stage==='FINAL'?'🏆 '+G[x.g]+' champions: ':''}${r.win} beat ${r.lose} ${Math.max(r.sa,r.sb)}-${Math.min(r.sa,r.sb)} (${ws}) · ${G[x.g]} ${x.stage==='FINAL'?'final':x.stage} · ${E.short}`}
+function shareText(m){const x=byM[m],r=result(m);const ws=r.sets.map(s=>r.sa>r.sb?`${s[0]}-${s[1]}`:`${s[1]}-${s[0]}`).join(', ');return withTags(`${x.stage==='FINAL'?'🏆 '+G[x.g]+' champions: ':''}${r.win} beat ${r.lose} ${Math.max(r.sa,r.sb)}-${Math.min(r.sa,r.sb)} (${ws}) · ${G[x.g]} ${x.stage==='FINAL'?'final':x.stage} · ${E.short}`,r.win,r.lose)}
 async function shareMatch(m){const r=result(m);if(!r.done)return;const url=E.url+'/#m/'+m,text=shareText(m);let blob=null;try{blob=await resultImage(m)}catch(e){}
   const file=blob&&new File([blob],`result-m${m}.png`,{type:'image/png'});
-  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:text+' '+url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{if(navigator.clipboard)navigator.clipboard.writeText(text+' '+url).then(()=>toast('Caption copied: paste it into your post'),()=>{});await navigator.share({files:[file],text:text+' '+url});return}catch(e){if(e&&e.name==='AbortError')return}}
   openShare(blob,text,url,`result-m${m}.png`)}
 async function shareLink(title,text,url){if(navigator.share){try{await navigator.share({title,text,url});return}catch(e){if(e&&e.name==='AbortError')return}}openShare(null,text,url)}
 function openShare(blob,text,url,fname){const d=document.getElementById('shd');const img=blob?URL.createObjectURL(blob):'';
-  d.querySelector('.shb').innerHTML=`${img?`<img src="${img}" alt="Result card for sharing">`:''}<p>${esc(text)}</p><div class="sha">${img?`<a class="btn" href="${img}" download="${fname}">Download image</a>`:''}<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text+' '+url)}">WhatsApp</a><button type="button" class="btn alt" id="cpy">Copy link</button></div>`;
-  d.querySelector('#cpy').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(text+' '+url):Promise.reject()).then(()=>toast('Link copied'),()=>toast(url))};
+  d.querySelector('.shb').innerHTML=`${img?`<img src="${img}" alt="Result card for sharing">`:''}<p>${esc(text)}</p><div class="sha">${img?`<a class="btn" href="${img}" download="${fname}">Download image</a>`:''}<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text+' '+url)}">WhatsApp</a><button type="button" class="btn alt" id="cpy">Copy caption</button></div>`;
+  d.querySelector('#cpy').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(text+' '+url):Promise.reject()).then(()=>toast('Caption copied: paste it into Instagram or WhatsApp'),()=>toast(url))};
   d.showModal?d.showModal():d.setAttribute('open','')}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,2600)}
 
@@ -554,7 +555,7 @@ const views={
  team(s){const t=BYSLUG[s];if(!t)return '<div class="empty">Team not found. <a href="#teams">See all teams</a></div>';const nm=t.team,st=teamStats(nm),pr=poolRow(nm),sd=seedOf(nm),pl=placeOf(nm),fol=nm===FOL;
   const uni=nm.split(' ')[0],mates=T.filter(o=>o.team!==nm&&o.team.split(' ')[0]===uni);const ms=teamMatches(nm),rs=teamRefs(nm);
   const stat=(k,v,n)=>`<div class="st"><small>${k}</small><b>${v}</b>${n?`<span>${n}</span>`:''}</div>`;
-  let h=`<p class="crumb"><a href="#teams">← All teams</a></p><div class="thero p${esc(t.pool)}${pic(nm)?' hasp':''}">${pic(nm)?`<img class="thp" src="${esc(pic(nm))}" alt="${esc(nm)}">`:''}<div><span class="tag ${t.g}">${G[t.g]}</span> <span class="tagp">Pool ${esc(t.pool)}</span><h2>${esc(nm)}</h2><div class="players">${[t.p1,t.p2].map((n,i)=>`<div>${hs(nm,i)?`<img class="phs" src="${esc(hs(nm,i))}" alt="" loading="lazy">`:''}<span><small>Player ${i+1}</small><b>${esc(n)}</b></span></div>`).join('')}</div></div><div class="tact"><button type="button" class="btn${fol?' on':''}" data-follow="${esc(nm)}">${fol?'★ Following':'☆ Follow this team'}</button><button type="button" class="btn alt" data-shareteam="${esc(s)}">Share team</button>${addPhoto(nm)}</div></div>`;
+  let h=`<p class="crumb"><a href="#teams">← All teams</a></p><div class="thero p${esc(t.pool)}${pic(nm)?' hasp':''}">${pic(nm)?`<img class="thp" src="${esc(pic(nm))}" alt="${esc(nm)}">`:''}<div><span class="tag ${t.g}">${G[t.g]}</span> <span class="tagp">Pool ${esc(t.pool)}</span><h2>${esc(nm)}</h2><div class="players">${[t.p1,t.p2].map((n,i)=>`<div>${hs(nm,i)?`<img class="phs" src="${esc(hs(nm,i))}" alt="" loading="lazy">`:''}<span><small>Player ${i+1}</small><b>${esc(n)}</b>${igh(nm,i)?`<a class="igl" href="https://instagram.com/${encodeURIComponent(igh(nm,i))}" target="_blank" rel="noopener">@${esc(igh(nm,i))}</a>`:''}</span></div>`).join('')}</div></div><div class="tact"><button type="button" class="btn${fol?' on':''}" data-follow="${esc(nm)}">${fol?'★ Following':'☆ Follow this team'}</button><button type="button" class="btn alt" data-shareteam="${esc(s)}">Share team</button>${addPhoto(nm)}</div></div>`;
   h+=`<div class="stats">${stat('National ranking',t.rank)}${stat('Won–lost',`${st.W}–${st.L}`)}${stat('Sets',`${st.SW}–${st.SL}`)}${stat('Points',`${st.PW}–${st.PL}`)}${pr?stat('Pool '+esc(t.pool),ord(pr.pos),`${pr.MP} match pts`):''}${sd?stat('Seed after pools',sd.seed,allDone(t.g)?'':'provisional'):''}${pl?stat('Final place',ord(pl),pts(t.g,pl)?`${pts(t.g,pl)} ranking pts each`:''):''}</div>`;
   const nx=nextFor(nm);if(nx)h+=`<div class="nextm"><small>Next match</small> <a href="#m/${nx.m}"><b>M${nx.m}, Court ${nx.court}, ${esc(dayName(nx.day))} est. ${esc(nx.time)}</b> v ${esc(opp(nx,nm))}</a></div>`;
   h+=`<h2>Matches</h2>${ms.length?`<div class="list">${ms.map(matchRow).join('')}</div>`:'<div class="empty">No matches yet.</div>'}`;
@@ -616,7 +617,7 @@ function onAct(e){
   if(b){e.preventDefault();const d=b.dataset;
     if(d.share)shareMatch(+d.share);
     else if(d.sharem){const x=byM[+d.sharem];shareLink(`M${x.m} · ${E.short}`,`${G[x.g]} ${x.stage==='FINAL'?'final':x.stage}: ${label(x.t1,x.g).t} v ${label(x.t2,x.g).t} · Court ${x.court}, ${dayName(x.day)} est. ${x.time}`,E.url+'/#m/'+x.m)}
-    else if(d.shareteam){const t=BYSLUG[d.shareteam];shareLink(t.team,`Follow ${t.team} (${t.p1} & ${t.p2}) at the ${E.short}`,E.url+'/#team/'+d.shareteam)}
+    else if(d.shareteam){const t=BYSLUG[d.shareteam];shareLink(t.team,withTags(`Follow ${t.team} (${t.p1} & ${t.p2}) at the ${E.short}`,t.team),E.url+'/#team/'+d.shareteam)}
     else if(d.follow!==undefined)setFollow(FOL===d.follow?'':d.follow);
     else if(d.unfollow!==undefined){FOL='';try{localStorage.removeItem('ussa-follow')}catch(_){};render();const s=document.getElementById('fsel');s&&s.focus()}
     else if(d.kv){views._k=d.kv;try{localStorage.setItem('ussa-kv',d.kv)}catch(_){};render()}
