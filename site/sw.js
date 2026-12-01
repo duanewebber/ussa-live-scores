@@ -1,5 +1,5 @@
 /* Live scores service worker: the page opens offline and shows the last scores it loaded. */
-const V = 'ussa-v5';
+const V = 'ussa-v6';
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -62,4 +62,14 @@ self.addEventListener('fetch', e => {
       })
     );
   }
+});
+
+// "You're up next" alerts: tapping one opens (or focuses) the live page at the right match.
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || '/';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) { if ('focus' in c) { c.navigate ? c.navigate(url).catch(() => {}) : null; return c.focus(); } }
+    return self.clients.openWindow ? self.clients.openWindow(url) : null;
+  }));
 });

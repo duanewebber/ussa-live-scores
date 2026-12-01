@@ -193,6 +193,7 @@ a.fi:hover{background:color-mix(in srgb,var(--sunset) 12%,var(--soft))}
 .tav{width:48px;height:48px;border-radius:14px;object-fit:cover;flex:none;background:var(--soft)}
 .thp{order:-1;width:100%;aspect-ratio:16/9;max-height:360px;object-fit:cover;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .players div{display:flex;align-items:center;gap:10px}.players div span{display:grid}
+.btn.ping{font-size:.85rem;padding:.45em .9em}.btn.ping.on{background:#2e9e6a;color:#fff}
 .igl{display:block;font-size:.8rem;font-weight:600;color:inherit;opacity:.85;text-decoration:none}.igl:hover{text-decoration:underline}
 .phs{width:46px;height:46px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
 
@@ -433,14 +434,47 @@ function champBanner(){const c=champs();if(!c.length)return'';return `<div class
 /* ---------- follow card ---------- */
 function teamOptions(sel){return ['W','M'].map(g=>`<optgroup label="${G[g]}">${T.filter(t=>t.g===g).slice().sort((a,b)=>a.team.localeCompare(b.team)).map(t=>`<option value="${esc(t.team)}"${t.team===sel?' selected':''}>${esc(t.team)}</option>`).join('')}</optgroup>`).join('')}
 function followCard(){
-  if(!FOL)return `<div class="fol pick"><div><h3>Follow your team</h3><p>See your next match, court and refereeing duty first, every time you open this page.</p></div><select id="fsel" aria-label="Choose your team to follow"><option value="">Choose your team…</option>${teamOptions('')}</select></div>`;
+  if(!FOL)return `<div class="fol pick"><div><h3>Follow your team</h3><p>See your next match, court and refereeing duty first, and get a ping on your phone when you’re up next.</p></div><select id="fsel" aria-label="Choose your team to follow"><option value="">Choose your team…</option>${teamOptions('')}</select></div>`;
   const t=TM[FOL],nx=nextFor(FOL),rf=nextRef(FOL),st=teamStats(FOL),pr=poolRow(FOL),pl=placeOf(FOL);
   let nm;
   if(nx){const r=result(nx.m);nm=`<a class="fi" href="#m/${nx.m}"><small>Next match${r.started?' <span class="live">Live</span>':''}</small><b>Court ${nx.court}, est. ${esc(nx.time)}</b><span>${esc(dayName(nx.day))} · M${nx.m} · ${esc(nx.stage)}</span><span>v ${esc(opp(nx,FOL))}</span></a>`}
   else if(pl){nm=`<div class="fi"><small>Finished</small><b>${ord(pl)} place</b><span>${pts(t.g,pl)?pts(t.g,pl)+' ranking points each':''}</span></div>`}
   else nm=`<div class="fi"><small>Next match</small><b>To be confirmed</b><span>${allDone(t.g)?'Waiting for earlier results':'Set once pool play finishes'}</span></div>`;
   const rm=rf?`<a class="fi" href="#m/${rf.m}"><small>Next refereeing duty</small><b>Court ${rf.court}, est. ${esc(rf.time)}</b><span>${esc(dayName(rf.day))} · M${rf.m}</span></a>`:`<div class="fi"><small>Next refereeing duty</small><b>None scheduled</b><span>${allDone(t.g)?'':'Knockout duties appear after pools'}</span></div>`;
-  return `<div class="fol"><div class="folh">${av(FOL,'av fav')}<span class="tag ${t.g}">${G[t.g]}</span><a href="#team/${slug(FOL)}"><b>${esc(FOL)}</b></a><span class="pl">${esc(t.p1)} &amp; ${esc(t.p2)}</span><button type="button" class="lnk" data-unfollow>Change team</button>${E.photoForm&&!pic(FOL)?`<a class="lnk" href="${esc(E.photoForm)}" target="_blank" rel="noopener">📸 Add your team photo</a>`:''}</div><div class="folg">${nm}${rm}<a class="fi" href="#team/${slug(FOL)}"><small>Record</small><b>${st.W}–${st.L}</b><span>${pr?`Pool ${esc(t.pool)}, ${ord(pr.pos)} place`:''}</span></a></div></div>`;}
+  return `<div class="fol"><div class="folh">${av(FOL,'av fav')}<span class="tag ${t.g}">${G[t.g]}</span><a href="#team/${slug(FOL)}"><b>${esc(FOL)}</b></a><span class="pl">${esc(t.p1)} &amp; ${esc(t.p2)}</span><button type="button" class="lnk" data-unfollow>Change team</button><button type="button" class="btn ping${pingOn()?' on':''}" data-ping>${pingOn()?'🔔 Alerts on':'🔔 Ping me when we’re up'}</button>${E.photoForm&&!pic(FOL)?`<a class="lnk" href="${esc(E.photoForm)}" target="_blank" rel="noopener">📸 Add your team photo</a>`:''}</div><div class="folg">${nm}${rm}<a class="fi" href="#team/${slug(FOL)}"><small>Record</small><b>${st.W}–${st.L}</b><span>${pr?`Pool ${esc(t.pool)}, ${ord(pr.pos)} place`:''}</span></a></div></div>`;}
+
+
+/* ---------- "you're up next" pings for the followed team ---------- */
+const pingOn=()=>{try{return localStorage.getItem('ussa-ping')==='1'}catch(e){return false}};
+const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+function startAt(x){const k=/(\d{1,2}) ([A-Z][a-z]{2})/.exec((E.days&&E.days[x.day-1])||'');if(!k||!x.time)return null;const [h,mi]=x.time.split(':').map(Number);return Date.UTC(E.year||2026,MON[k[2]],+k[1],h-2,mi)}/* times are SAST, UTC+2 */
+function prevOnCourt(x){let p=null;for(const y of M)if(y.day===x.day&&y.court===x.court&&y.wave<x.wave&&(!p||y.wave>p.wave))p=y;return p}
+async function ping(title,body,tag,hash){toast(title);try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(e){}
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  const o={body,tag,icon:'/icon-192.png',badge:'/icon-192.png',renotify:true,data:{url:'/'+(hash||'')}};
+  try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r){await r.showNotification(title,o);return}}catch(e){}
+  try{new Notification(title,o)}catch(e){}}
+const isMine=x=>name(x.t1,x.g)===FOL||name(x.t2,x.g)===FOL;
+/* Play often runs behind the printed times, so the court decides: you are up once the match before yours on your court has a result. The first match of a day on a court uses the clock (12 minutes before). */
+function due(x,now){const pv=prevOnCourt(x);if(pv)return result(pv.m).done;const st=startAt(x);return st!=null&&now>=st-12*6e4&&now<st+3*36e5}
+function checkPings(){if(!FOL||!pingOn())return;const now=Date.now(),sent=LS.get('ussa-pinged')||{};let ch=false;
+  const fire=(k,ti,b,h)=>{if(sent[k])return;sent[k]=now;ch=true;ping(ti,b,k,h)};
+  const nx=nextFor(FOL);
+  if(nx&&!result(nx.m).started&&due(nx,now))fire('next-'+nx.m,`🏐 You're up next on Court ${nx.court}`,`${FOL} v ${opp(nx,FOL)} · M${nx.m} ${nx.stage}, est. ${nx.time}. Head to Court ${nx.court} and warm up. Good luck!`,'#m/'+nx.m);
+  const rf=nextRef(FOL);
+  if(rf&&!result(rf.m).started&&due(rf,now))fire('ref-'+rf.m,`🟨 You're refereeing next on Court ${rf.court}`,`M${rf.m}: ${label(rf.t1,rf.g).t} v ${label(rf.t2,rf.g).t}, est. ${rf.time}. Please be at Court ${rf.court} on time.`,'#m/'+rf.m);
+  for(const x of M){if(sent['res-'+x.m]||!isMine(x))continue;const r=result(x.m);if(!r.done)continue;const sc=`${Math.max(r.sa,r.sb)}-${Math.min(r.sa,r.sb)}`;
+    fire('res-'+x.m,r.win===FOL?`✅ Win! ${FOL} beat ${r.lose} ${sc}`:`Result: ${r.win} beat ${FOL} ${sc}`,r.win===FOL?'Your result card is ready. Tap to share it.':'Tap for the full score and what is next.','#m/'+x.m)}
+  if(ch)LS.set('ussa-pinged',sent)}
+async function togglePing(){
+  if(pingOn()){try{localStorage.removeItem('ussa-ping')}catch(e){};render();toast('Alerts off');return}
+  const sent=LS.get('ussa-pinged')||{};M.forEach(x=>{if(result(x.m).done)sent['res-'+x.m]=1});LS.set('ussa-pinged',sent);
+  try{localStorage.setItem('ussa-ping','1')}catch(e){}
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if('Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}
+  render();
+  if(!('Notification' in window)||Notification.permission!=='granted'){toast(ios&&!app?'On iPhone: tap Share, then Add to Home Screen, open the app from your home screen and turn alerts on there.':'Alerts on while this page is open. Allow notifications for this site to get them on your lock screen.');return}
+  ping(`🔔 Alerts on for ${FOL}`,'We will ping you when you are up next, when you are refereeing and when your results come in.','hello','#team/'+slug(FOL));checkPings()}
 
 /* ---------- brackets ---------- */
 const WREF=new Set();M.forEach(x=>[x.t1,x.t2].forEach(t=>{const k=/^Winner M(\d+)$/.exec(t);if(k)WREF.add(+k[1])}));
@@ -613,13 +647,14 @@ function celebrate(el,cols){const b=el.getBoundingClientRect();boom(b.left+Math.
 function onAct(e){
   const ch=e.target.closest('#champ');
   if(e.type==='keydown'){if(ch&&e.target===ch&&(e.key==='Enter'||e.key===' ')){e.preventDefault();celebrate(ch,['#f5c542','#ffdf7e','#ffffff','#ff7a2f','#0b4f6c'])}return}
-  const b=e.target.closest('[data-share],[data-sharem],[data-shareteam],[data-follow],[data-unfollow],[data-kv]');
+  const b=e.target.closest('[data-share],[data-sharem],[data-shareteam],[data-follow],[data-unfollow],[data-kv],[data-ping]');
   if(b){e.preventDefault();const d=b.dataset;
     if(d.share)shareMatch(+d.share);
     else if(d.sharem){const x=byM[+d.sharem];shareLink(`M${x.m} · ${E.short}`,`${G[x.g]} ${x.stage==='FINAL'?'final':x.stage}: ${label(x.t1,x.g).t} v ${label(x.t2,x.g).t} · Court ${x.court}, ${dayName(x.day)} est. ${x.time}`,E.url+'/#m/'+x.m)}
     else if(d.shareteam){const t=BYSLUG[d.shareteam];shareLink(t.team,withTags(`Follow ${t.team} (${t.p1} & ${t.p2}) at the ${E.short}`,t.team),E.url+'/#team/'+d.shareteam)}
     else if(d.follow!==undefined)setFollow(FOL===d.follow?'':d.follow);
     else if(d.unfollow!==undefined){FOL='';try{localStorage.removeItem('ussa-follow')}catch(_){};render();const s=document.getElementById('fsel');s&&s.focus()}
+    else if(d.ping!==undefined)togglePing();
     else if(d.kv){views._k=d.kv;try{localStorage.setItem('ussa-kv',d.kv)}catch(_){};render()}
     return}
   if(e.target.closest('a,button,select,input,summary'))return;
@@ -632,7 +667,7 @@ else if(NEW.size){setTimeout(()=>{const el=document.querySelector('.row.new');if
 document.getElementById('rf').onclick=()=>location.reload();
 const ib=document.getElementById('inst');if(DEFERRED)ib.hidden=false;ib.onclick=async()=>{if(!DEFERRED)return;DEFERRED.prompt();try{await DEFERRED.userChoice}catch(e){}DEFERRED=null;ib.hidden=true};
 document.querySelector('#shd .shx').onclick=()=>{const d=document.getElementById('shd');d.close?d.close():d.removeAttribute('open')};
-addEventListener('hashchange',render);render();
+addEventListener('hashchange',render);render();checkPings();setInterval(checkPings,30000);
 
 }
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -650,7 +685,7 @@ const seen=j=>{if(OFF||(j&&j.updated&&CUR&&j.updated!==CUR))location.reload()};
 /* GitHub's API allows 60 unauthenticated checks an hour per internet address. If it refuses (venue Wi-Fi shared by many phones),
    switch to the raw file copy for 15 minutes so scores keep updating. */
 const viaRaw=()=>get(RAW+"?t="+Date.now()).then(seen).catch(()=>{});
-function poll(){if(document.hidden)return;if(Date.now()<RAWUNTIL)return viaRaw();
+function poll(){if(document.hidden){let bg=false;try{bg=localStorage.getItem('ussa-ping')==='1'&&!!localStorage.getItem('ussa-follow')}catch(e){}if(!bg)return}if(Date.now()<RAWUNTIL)return viaRaw();
 const h={Accept:"application/vnd.github.raw+json"};if(ET)h["If-None-Match"]=ET;
 fetch(API,{cache:"no-store",headers:h}).then(r=>{if(r.status===304)return;if(!r.ok){RAWUNTIL=Date.now()+9e5;return viaRaw()}const e=r.headers.get("ETag");return r.json().then(j=>{ET=e;seen(j)})}).catch(()=>{if(navigator.onLine!==false){RAWUNTIL=Date.now()+9e5;return viaRaw()}})}
 addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
