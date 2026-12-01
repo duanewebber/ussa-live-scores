@@ -1,5 +1,5 @@
 /* Live scores service worker: the page opens offline and shows the last scores it loaded. */
-const V = 'ussa-v8';
+const V = 'ussa-v9';
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
