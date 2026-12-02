@@ -416,6 +416,7 @@ function seedOf(t){const tt=TM[t];return tt?SEED[tt.g].find(r=>r.team===t):null}
 function placeRows(g){const cnt=T.filter(t=>t.g===g).length;const rr=M.filter(x=>x.g===g&&/round robin/i.test(x.stage));const n=rr.length?cnt-3:cnt;const rows=[];const find=st=>M.find(x=>x.g===g&&x.stage===st);
   for(let p=1;p<=n;p++){const st=p<=2?'FINAL':p<=4?'Bronze (3rd/4th)':ord(p%2?p:p-1)+' place';const x=find(st);const r=x?result(x.m):{};rows.push([p,r.done?(p%2?r.win:r.lose):''])}
   if(rr.length){const seeds=[cnt-2,cnt-1,cnt];const ts=seeds.map(s=>name('Seed '+s,g));if(rr.every(x=>result(x.m).done)&&ts.every(Boolean)){const st=ts.map(t=>{let w=0,sw=0,sl=0,pw=0,pl=0;for(const x of rr){const r=result(x.m),a=name(x.t1,g);if(a!==t&&name(x.t2,g)!==t)continue;const me=a===t;if(r.win===t)w++;sw+=me?r.sa:r.sb;sl+=me?r.sb:r.sa;pw+=me?r.pa:r.pb;pl+=me?r.pb:r.pa}return{t,w,sr:ratio(sw,sl),pr:ratio(pw,pl)}}).sort((a,b)=>b.w-a.w||b.sr-a.sr||b.pr-a.pr);st.forEach((s,i)=>rows.push([seeds[0]+i,s.t]))}else seeds.forEach(p=>rows.push([p,'']))}
+  const ov=(E.places||{})[g];if(Array.isArray(ov))for(const o of ov){const i=rows.findIndex(r=>r[0]===o[0]);if(i>=0&&!rows[i][1])rows[i]=[o[2]||o[0],o[1]]}
   return rows;}
 const PLACES={M:placeRows('M'),W:placeRows('W')};
 function placeOf(t){const tt=TM[t];if(!tt)return null;const r=PLACES[tt.g].find(([p,n])=>n===t);return r?r[0]:null}
