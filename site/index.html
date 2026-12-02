@@ -482,8 +482,8 @@ async function certImage(t){const tt=TM[t];const g=tt.g,p=placeOf(t);const W=248
   c.fillStyle='#f2dcae';c.fillRect(80,80,W-160,250);
   c.fillStyle='#0b4f6c';c.font=F(700,48);c.fillText((E.kicker||'University Sport South Africa').toUpperCase(),170,175);
   c.fillStyle='#06324a';c.font=F(850,86);c.fillText(E.title||E.short,170,280);
-  const img=await loadImg(pic(t));circImg(c,img,W-420,700,250,p&&p<=3?'#f5c542':'#ff7a2f',18);
-  const L=170,MW=W-L-760;c.fillStyle='#ff7a2f';c.font=F(800,60);c.fillText('CERTIFICATE OF ACHIEVEMENT',L,480);
+  const hasPic=!!(PH[t]&&PH[t].t);if(hasPic){const img=await loadImg(pic(t));circImg(c,img,W-420,700,250,p&&p<=3?'#f5c542':'#ff7a2f',18)}
+  const L=170,MW=hasPic?W-L-760:W-L-200;c.fillStyle='#ff7a2f';c.font=F(800,60);c.fillText('CERTIFICATE OF ACHIEVEMENT',L,480);
   c.fillStyle='#5b7486';c.font=F(500,44);c.fillText('This certifies that',L,570);
   c.fillStyle='#06324a';let fs=120;for(;fs>60;fs-=6){c.font=F(850,fs);if(c.measureText(t).width<MW)break}c.fillText(t,L,700);
   c.fillStyle='#0b4f6c';c.font=F(700,56);c.fillText(`${tt.p1} & ${tt.p2}`,L,790);
