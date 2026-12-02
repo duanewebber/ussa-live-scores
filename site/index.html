@@ -349,7 +349,7 @@ const COURTS=[...new Set(M.map(x=>x.court))].sort((a,b)=>a-b);
 const dayName=d=>(E.days&&E.days[d-1])||('Day '+d);
 const ord=n=>n+(n%100>=11&&n%100<=13?'th':({1:'st',2:'nd',3:'rd'})[n%10]||'th');
 const rankOf=Object.fromEntries(T.map(t=>[t.team,t.rank]));
-const sc=m=>{const a=S.s[m]||[];let sa=0,sb=0,pa=0,pb=0,sets=[];for(let i=0;i<3;i++){const x=a[2*i],y=a[2*i+1];if(x==null||y==null||x===''||y==='')continue;sets.push([x,y]);pa+=x;pb+=y;if(x>y)sa++;else if(y>x)sb++;}return{sa,sb,pa,pb,sets,done:Math.max(sa,sb)>=2,started:sets.length>0};};
+const sc=m=>{const a=S.s[m]||[];let sa=0,sb=0,pa=0,pb=0,sets=[];for(let i=0;i<3;i++){const x=a[2*i],y=a[2*i+1];if(x==null||y==null||x===''||y==='')continue;if(+x===0&&+y===0)continue;sets.push([x,y]);pa+=x;pb+=y;if(x>y)sa++;else if(y>x)sb++;}return{sa,sb,pa,pb,sets,done:Math.max(sa,sb)>=2||((E.oneSet||[]).map(Number).includes(+m)&&sa!==sb),started:sets.length>0};};
 const isPool=x=>x.stage.startsWith('Pool');
 const pools={};for(const t of T){(pools[t.g+t.pool]??=[]).push(t.team)}
 const ratio=(w,l)=>l===0?(w>0?Infinity:0):w/l;
