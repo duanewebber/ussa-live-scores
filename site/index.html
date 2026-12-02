@@ -489,10 +489,10 @@ async function certImage(t){const tt=TM[t];const g=tt.g,p=placeOf(t);const W=248
   c.fillStyle='#0b4f6c';c.font=F(700,56);c.fillText(`${tt.p1} & ${tt.p2}`,L,790);
   c.fillStyle='#5b7486';c.font=F(500,44);c.fillText(`competed in the ${G[g].toLowerCase()}'s championship and finished`,L,890);
   c.fillStyle=p&&p<=3?'#b8860b':'#ff7a2f';c.font=F(900,110);c.fillText(p?`${MEDAL[p]?MEDAL[p]+' ':''}${p<=3?placeWord(p):ord(p)+' place'}`:'Participant',L,1030);
-  const st=teamStats(t);c.fillStyle='#06324a';c.font=F(600,44);c.fillText(`Matches won ${st.W} · lost ${st.L}  ·  Sets ${st.SW}–${st.SL}  ·  Points ${st.PW}–${st.PL}${p&&pts(g,p)?`  ·  ${pts(g,p)} USSA ranking points each`:''}`,L,1130);
+  const st=teamStats(t);c.fillStyle='#06324a';c.font=F(600,44);c.fillText(`Matches won ${st.W} · lost ${st.L}  ·  Sets ${st.SW}–${st.SL}  ·  Points ${st.PW}–${st.PL}${p&&pts(g,p)?`  ·  ${pts(g,p)} ranking points each`:''}`,L,1130);
   if(coach(t)){c.fillStyle='#5b7486';c.font=F(500,40);c.fillText(`Coach: ${coach(t)}`,L,1195)}
-  c.strokeStyle='#06324a';c.lineWidth=3;[[L,'Tournament Director'],[L+760,'University Sport South Africa']].forEach(([x,lab])=>{c.beginPath();c.moveTo(x,1440);c.lineTo(x+600,1440);c.stroke();c.fillStyle='#5b7486';c.font=F(500,36);c.fillText(lab,x,1490)});
-  c.fillStyle='#0b4f6c';c.font=F(600,40);c.fillText(`${(E.sub||'').split('.')[0]}`,L,1620);
+  c.strokeStyle='#06324a';c.lineWidth=3;[[L,'Tournament Director'],[L+760,'Technical Director']].forEach(([x,lab])=>{c.beginPath();c.moveTo(x,1440);c.lineTo(x+600,1440);c.stroke();c.fillStyle='#5b7486';c.font=F(500,36);c.fillText(lab,x,1490)});
+  c.fillStyle='#0b4f6c';c.font=F(600,40);c.fillText(`${(E.sub||'').split('.')[0]}`,L,1620);c.fillStyle='#5b7486';c.font=F(500,30);c.fillText('Issued by the tournament organising committee',L,1560);
   c.textAlign='right';c.fillStyle='#ff7a2f';c.font=F(800,44);c.fillText(E.hashtag||'',W-170,1620);c.fillStyle='#0b4f6c';c.font=F(600,36);c.fillText(E.url.replace(/^https?:\/\//,''),W-170,1560);c.textAlign='left';
   return new Promise(res=>cv.toBlob(res,'image/png'))}
 async function shareCert(t){if(!TM[t])return;toast('Preparing your certificate…');let blob=null;try{blob=await certImage(t)}catch(e){}
