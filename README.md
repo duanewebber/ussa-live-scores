@@ -30,6 +30,9 @@ Live results site for the USSA Beach Volleyball Championships 2026 (https://ussa
   - `sponsors`: list of `{"name","url","logo"}`. A logo is optional; the name shows if there is none.
   - `partner`: `{"text":"Partner with us","url":"mailto:..."}` or null.
   - `hashtag`: optional, printed on share cards.
+  - `oneSet`: match numbers played as one set (a 1–0 result closes them).
+  - `dff`: match numbers not played because both teams forfeited (double forfeit). They show as closed, "Not played: double forfeit", with no winner; set the shared place in `places`.
+  - `places`: final-place overrides per gender, `[[place, team, shared place], ...]`, for places no match decides.
 
 ## scores.json
 `{"updated":"Mon 30 Nov, 15:10 SAST","s":{"12":[21,17,21,19,null,null]},"n":[12]}`. `s` holds set scores per match (A,B,A,B,A,B); `n` holds the matches to flag as NEW.
