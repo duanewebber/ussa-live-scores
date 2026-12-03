@@ -387,7 +387,7 @@ const COURTS=[...new Set(M.map(x=>x.court))].sort((a,b)=>a-b);
 const dayName=d=>(E.days&&E.days[d-1])||('Day '+d);
 const ord=n=>n+(n%100>=11&&n%100<=13?'th':({1:'st',2:'nd',3:'rd'})[n%10]||'th');
 const rankOf=Object.fromEntries(T.map(t=>[t.team,t.rank]));
-const sc=m=>{const a=S.s[m]||[];let sa=0,sb=0,pa=0,pb=0,sets=[];for(let i=0;i<3;i++){const x=a[2*i],y=a[2*i+1];if(x==null||y==null||x===''||y==='')continue;if(+x===0&&+y===0)continue;sets.push([x,y]);pa+=x;pb+=y;if(x>y)sa++;else if(y>x)sb++;}return{sa,sb,pa,pb,sets,done:Math.max(sa,sb)>=2||((E.oneSet||[]).map(Number).includes(+m)&&sa!==sb),started:sets.length>0};};
+const sc=m=>{if((E.dff||[]).map(Number).includes(+m))return{sa:0,sb:0,pa:0,pb:0,sets:[],done:true,started:false,dff:true};const a=S.s[m]||[];let sa=0,sb=0,pa=0,pb=0,sets=[];for(let i=0;i<3;i++){const x=a[2*i],y=a[2*i+1];if(x==null||y==null||x===''||y==='')continue;if(+x===0&&+y===0)continue;sets.push([x,y]);pa+=x;pb+=y;if(x>y)sa++;else if(y>x)sb++;}return{sa,sb,pa,pb,sets,done:Math.max(sa,sb)>=2||((E.oneSet||[]).map(Number).includes(+m)&&sa!==sb),started:sets.length>0};};
 const isPool=x=>x.stage.startsWith('Pool');
 const pools={};for(const t of T){(pools[t.g+t.pool]??=[]).push(t.team)}
 const ratio=(w,l)=>l===0?(w>0?Infinity:0):w/l;
@@ -430,7 +430,7 @@ function label(tok,g){const n=name(tok,g);if(n)return{t:n,ph:false};
   if((k=/^(Men|Women) ([A-F]\d)/.exec(tok)))return{t:'Pool '+k[2][0]+' '+({1:'winner',2:'runner-up',3:'3rd',4:'4th',5:'5th'})[k[2][1]],ph:true};
   return{t:tok,ph:true};}
 function result(m){if(memo[m])return memo[m];const x=byM[m],r=sc(m);const a=name(x.t1,x.g),b=name(x.t2,x.g);
-  r.win=r.done?(r.sa>r.sb?a:b):null;r.lose=r.done?(r.sa>r.sb?b:a):null;return memo[m]=r;}
+  r.win=r.done&&!r.dff?(r.sa>r.sb?a:b):null;r.lose=r.done&&!r.dff?(r.sa>r.sb?b:a):null;return memo[m]=r;}
 
 /* ---------- follow + search state ---------- */
 let q='';try{q=localStorage.getItem('ussa-team')||''}catch(e){}
@@ -470,7 +470,7 @@ const addPhoto=t=>E.photoForm&&!pic(t)?`<a class="btn alt" href="${esc(E.photoFo
 
 function matchRow(x){const r=result(x.m),A=label(x.t1,x.g),B=label(x.t2,x.g),R=label(x.ref,x.g);const aw=r.done&&r.sa>r.sb,bw=r.done&&r.sb>r.sa;
   const line=(L,w,i)=>`<div class="ln">${tlink(L,'tm'+(L.ph?' ph':'')+(w?' win':'')+(FOL&&L.t===FOL?' me':''))}<span class="sets">${r.sets.map(s=>`<span>${s[i]}</span>`).join('')}</span>${r.started?`<b class="tot">${[r.sa,r.sb][i]}</b>`:''}</div>`;
-  return `<div class="row${hit(A.t,B.t,R.t)?' hl':''}${r.done?' done':''}${NEW.has(x.m)?' new':''}"${r.done?` data-m="${x.m}" data-c="${x.court}"`:''}><div class="rh"><b>M${x.m}</b>${NEW.has(x.m)?'<span class="newtag">NEW</span>':''}<span>Court ${x.court}, ${esc(x.time)}</span><span class="tag ${x.g}">${G[x.g]}</span><span>${esc(x.stage)}</span>${r.started&&!r.done?'<span class="live">Live</span>':''}</div>${line(A,aw,0)}${line(B,bw,1)}<div class="rf">Referee: ${tlink(R,'rl')}<span class="acts">${r.done?`<button type="button" class="lnk" data-share="${x.m}">Share result</button>`:''}<a class="lnk" href="#m/${x.m}">Match page</a></span></div></div>`;}
+  return `<div class="row${hit(A.t,B.t,R.t)?' hl':''}${r.done?' done':''}${NEW.has(x.m)?' new':''}"${r.done?` data-m="${x.m}" data-c="${x.court}"`:''}><div class="rh"><b>M${x.m}</b>${NEW.has(x.m)?'<span class="newtag">NEW</span>':''}<span>Court ${x.court}, ${esc(x.time)}</span><span class="tag ${x.g}">${G[x.g]}</span><span>${esc(x.stage)}</span>${r.started&&!r.done?'<span class="live">Live</span>':''}${r.dff?'<span>Not played: double forfeit</span>':''}</div>${line(A,aw,0)}${line(B,bw,1)}<div class="rf">Referee: ${tlink(R,'rl')}<span class="acts">${r.done&&!r.dff?`<button type="button" class="lnk" data-share="${x.m}">Share result</button>`:''}<a class="lnk" href="#m/${x.m}">Match page</a></span></div></div>`;}
 function currentDay(){const open=M.find(x=>!result(x.m).done);return open?open.day:DAYS[DAYS.length-1]}
 function champs(){const out=[];for(const g of ['W','M']){const f=M.find(x=>x.g===g&&x.stage==='FINAL');const r=f&&result(f.m);if(r&&r.done)out.push([g,r.win,r.lose,f.m])}return out}
 
@@ -587,7 +587,7 @@ function checkPings(){if(!FOL||!pingOn())return;const now=Date.now(),sent=LS.get
   if(nx&&!result(nx.m).started&&due(nx,now))fire('next-'+nx.m,`🏐 You're up next on Court ${nx.court}`,`${FOL} v ${opp(nx,FOL)} · M${nx.m} ${nx.stage}, est. ${nx.time}. Head to Court ${nx.court} and warm up. Good luck!`,'#m/'+nx.m);
   const rf=nextRef(FOL);
   if(rf&&!result(rf.m).started&&due(rf,now))fire('ref-'+rf.m,`🟨 You're refereeing next on Court ${rf.court}`,`M${rf.m}: ${label(rf.t1,rf.g).t} v ${label(rf.t2,rf.g).t}, est. ${rf.time}. Please be at Court ${rf.court} on time.`,'#m/'+rf.m);
-  for(const x of M){if(sent['res-'+x.m]||!isMine(x))continue;const r=result(x.m);if(!r.done)continue;const sc=`${Math.max(r.sa,r.sb)}-${Math.min(r.sa,r.sb)}`;
+  for(const x of M){if(sent['res-'+x.m]||!isMine(x))continue;const r=result(x.m);if(!r.done||r.dff)continue;const sc=`${Math.max(r.sa,r.sb)}-${Math.min(r.sa,r.sb)}`;
     fire('res-'+x.m,r.win===FOL?`✅ Win! ${FOL} beat ${r.lose} ${sc}`:`Result: ${r.win} beat ${FOL} ${sc}`,r.win===FOL?'Your result card is ready. Tap to share it.':'Tap for the full score and what is next.','#m/'+x.m)}
   if(ch)LS.set('ussa-pinged',sent)}
 async function togglePing(){
@@ -646,7 +646,7 @@ async function resultImage(m){const x=byM[m],r=result(m);const W=1080,H=1350;con
   if(E.hashtag){c.textAlign='right';c.font=F(700,36);c.fillText(E.hashtag,W-72,H-58);c.textAlign='left'}
   return new Promise(res=>cv.toBlob(res,'image/png'));}
 function shareText(m){const x=byM[m],r=result(m);const ws=r.sets.map(s=>r.sa>r.sb?`${s[0]}-${s[1]}`:`${s[1]}-${s[0]}`).join(', ');return withTags(`${x.stage==='FINAL'?'🏆 '+G[x.g]+' champions: ':''}${r.win} beat ${r.lose} ${Math.max(r.sa,r.sb)}-${Math.min(r.sa,r.sb)} (${ws}) · ${G[x.g]} ${x.stage==='FINAL'?'final':x.stage} · ${E.short}`,r.win,r.lose)}
-async function shareMatch(m){const r=result(m);if(!r.done)return;const url=E.url+'/#m/'+m,text=shareText(m);let blob=null;try{blob=await resultImage(m)}catch(e){}
+async function shareMatch(m){const r=result(m);if(!r.done||r.dff)return;const url=E.url+'/#m/'+m,text=shareText(m);let blob=null;try{blob=await resultImage(m)}catch(e){}
   const file=blob&&new File([blob],`result-m${m}.png`,{type:'image/png'});
   if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{if(navigator.clipboard)navigator.clipboard.writeText(text+' '+url).then(()=>toast('Caption copied: paste it into your post'),()=>{});await navigator.share({files:[file],text:text+' '+url});return}catch(e){if(e&&e.name==='AbortError')return}}
   openShare(blob,text,url,`result-m${m}.png`)}
@@ -726,8 +726,8 @@ const views={
  m(id){const x=byM[+id];if(!x)return '<div class="empty">Match not found.</div>';const r=result(x.m),A=label(x.t1,x.g),B=label(x.t2,x.g),R=label(x.ref,x.g);
   const feeds=[];for(const y of M){for(const [k,role] of [['t1','plays'],['t2','plays'],['ref','referees']]){const mm=/^(Winner|Loser) M(\d+)$/.exec(y[k]);if(mm&&+mm[2]===x.m)feeds.push(`<li><b>${mm[1]}</b> ${role} <a href="#m/${y.m}">M${y.m}</a> (${esc(y.stage==='FINAL'?'Final':y.stage)}, Court ${y.court}, ${esc(dayName(y.day))} est. ${esc(y.time)})</li>`)}}
   const line=(L,i,w)=>`<div class="mln${w?' w':''}">${tlink(L,'tm'+(L.ph?' ph':''))}<span class="sets">${r.sets.map(s=>`<span>${s[i]}</span>`).join('')}</span><b class="tot">${r.started?[r.sa,r.sb][i]:'–'}</b></div>`;
-  const status=r.done?'Final result':r.started?'<span class="live">Live</span>':'Upcoming';
-  return `<p class="crumb"><a href="javascript:history.back()">← Back</a></p><div class="mcard c${x.court}"><div class="mh"><span class="cn">${x.court}</span><span><b>M${x.m} · ${esc(x.stage==='FINAL'?'Final':x.stage)}</b><small>${G[x.g]} · Court ${x.court} · ${esc(dayName(x.day))}, est. ${esc(x.time)}</small></span></div><div class="mb"><div class="lbl">${status}</div>${line(A,0,r.done&&r.sa>r.sb)}${line(B,1,r.done&&r.sb>r.sa)}<div class="ref">Referee: ${tlink(R,'rl')}</div><div class="tact">${r.done?`<button type="button" class="btn" data-share="${x.m}">Share result</button>`:''}<button type="button" class="btn alt" data-sharem="${x.m}">Share link</button></div></div></div>${feeds.length?`<h3 style="margin:24px 0 8px">What happens next</h3><ul class="feeds">${feeds.join('')}</ul>`:''}`;}
+  const status=r.dff?'Not played: double forfeit (both teams forfeited)':r.done?'Final result':r.started?'<span class="live">Live</span>':'Upcoming';
+  return `<p class="crumb"><a href="javascript:history.back()">← Back</a></p><div class="mcard c${x.court}"><div class="mh"><span class="cn">${x.court}</span><span><b>M${x.m} · ${esc(x.stage==='FINAL'?'Final':x.stage)}</b><small>${G[x.g]} · Court ${x.court} · ${esc(dayName(x.day))}, est. ${esc(x.time)}</small></span></div><div class="mb"><div class="lbl">${status}</div>${line(A,0,r.done&&r.sa>r.sb)}${line(B,1,r.done&&r.sb>r.sa)}<div class="ref">Referee: ${tlink(R,'rl')}</div><div class="tact">${r.done&&!r.dff?`<button type="button" class="btn" data-share="${x.m}">Share result</button>`:''}<button type="button" class="btn alt" data-sharem="${x.m}">Share link</button></div></div></div>${feeds.length?`<h3 style="margin:24px 0 8px">What happens next</h3><ul class="feeds">${feeds.join('')}</ul>`:''}`;}
 };
 function finals(g){const rows=PLACES[g];
   return `<div class="card"><h3>${G[g]}: final standings</h3><div class="scroll"><table><thead><tr><th>Place</th><th>Team</th><th>Ranking pts</th></tr></thead><tbody>${rows.map(([p,t])=>`<tr class="${hit(t)?'hl':''}"><td class="r">${p}</td><td>${t?`${av(t,'pav')}<a class="tl" href="#team/${slug(t)}">${esc(t)}</a>`:'<span style="color:var(--mute)">to be decided</span>'}</td><td>${pts(g,p)??''}</td></tr>`).join('')}</tbody></table></div><p class="note">Ranking points are per player.</p></div>`;}
